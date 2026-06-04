@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GAMES HUB v3.0 - FULL FEATURES</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: #020b02;
+        color: #00ff41;
+        font-family: "Share Tech Mono", monospace;
+      }
+      .navbar {
+        background: #000;
+        border-bottom: 2px solid #00ff41;
+        padding: 12px 24px;
+        display: flex;
+        justify-content: space-between;
+      }
+      .container {
+        max-width: 1300px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+      .stats {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+      .stat-card {
+        background: rgba(0, 255, 65, 0.05);
+        border: 1px solid #00ff41;
+        padding: 15px;
+        flex: 1;
+        text-align: center;
+      }
+      .upload-section,
+      .filters {
+        background: rgba(0, 0, 0, 0.6);
+        border: 1px solid #00ff41;
+        padding: 20px;
+        margin-bottom: 25px;
+      }
+      .input-group {
+        margin-bottom: 15px;
+      }
+      input,
+      select,
+      textarea {
+        width: 100%;
+        background: #010a01;
+        border: 1px solid #00ff41;
+        color: #00ff41;
+        padding: 10px;
+      }
+      .btn {
+        background: #00ff41;
+        color: #000;
+        padding: 10px 20px;
+        border: none;
+        cursor: pointer;
+        font-weight: bold;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 20px;
+      }
+      .card {
+        background: #030f05;
+        border: 1px solid #00ff41;
+        padding: 16px;
+        border-radius: 6px;
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+        margin: 12px 0;
+        flex-wrap: wrap;
+      }
+      .action-btn {
+        background: transparent;
+        border: 1px solid #00ff41;
+        padding: 4px 8px;
+        cursor: pointer;
+        font-size: 0.75em;
+      }
+      .like-btn.liked,
+      .dislike-btn.disliked {
+        background: #00ff41;
+        color: #000;
+      }
+      .favorite-btn.active {
+        background: #ffcc00;
+        color: #000;
+      }
+      .comment-section {
+        display: none;
+        margin-top: 12px;
+        border-top: 1px dashed #007a1f;
+        padding-top: 10px;
+      }
+      .comment-section.open {
+        display: block;
+      }
+      .chip {
+        display: inline-block;
+        padding: 4px 12px;
+        border: 1px solid #00ff41;
+        margin: 5px;
+        cursor: pointer;
+        background: transparent;
+      }
+      .chip.active {
+        background: #00ff41;
+        color: #000;
+      }
+      .modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.9);
+        z-index: 2000;
+        justify-content: center;
+        align-items: center;
+      }
+      .modal-content {
+        background: #020b02;
+        border: 2px solid #00ff41;
+        padding: 30px;
+        max-width: 500px;
+        width: 90%;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar">
+      <div>🎮 GAMES HUB</div>
+      <div>
+        <span id="userDisplay"></span> |
+        <a href="index.html" style="color: #00ff41">HOME</a>
+      </div>
+    </nav>
+    <div class="container">
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-value" id="totalCount">0</div>
+          <div>Total Games</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="myCount">0</div>
+          <div>My Games</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="favCount">0</div>
+          <div>Favorites</div>
+        </div>
+      </div>
+
+      <div class="upload-section">
+        <h2>➕ Add Game</h2>
+        <div class="input-group">
+          <label>Game Name</label
+          ><input id="gameName" placeholder="e.g. Krunker.io" />
+        </div>
+        <div class="input-group">
+          <label>URL</label><input id="gameUrl" placeholder="https://..." />
+        </div>
+        <div class="input-group">
+          <label>Genre</label
+          ><select id="gameGenre">
+            <option>Action</option>
+            <option>Adventure</option>
+            <option>RPG</option>
+            <option>Strategy</option>
+            <option>Shooter</option>
+            <option>Puzzle</option>
+            <option>IO Games</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>Group (optional)</label
+          ><input id="gameGroup" placeholder="e.g. Favorites" />
+        </div>
+        <div class="input-group">
+          <label>Description</label><textarea id="gameDesc" rows="2"></textarea>
+        </div>
+        <button class="btn" onclick="submitGame()">SUBMIT</button>
+        <div id="submitStatus"></div>
+      </div>
+
+      <div class="filters">
+        <div id="categoryChips"></div>
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="🔍 Search..."
+          oninput="renderGames()"
+          style="margin-top: 10px"
+        />
+      </div>
+
+      <div id="gamesGrid" class="grid"><div>Loading...</div></div>
+    </div>
+
+    <div id="shareModal" class="modal">
+      <div class="modal-content">
+        <h3>Share Game</h3>
+        <input id="shareUsername" placeholder="Username" /><br /><br /><button
+          onclick="sendShare()"
+        >
+          Send
+        </button>
+        <button onclick="closeModal('shareModal')">Cancel</button>
+      </div>
+    </div>
+
+    <script>
+      const SUPABASE_URL = "https://xmfownefhcqwmsxyzhfb.supabase.co";
+      const SUPABASE_KEY =
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhtZm93bmVmaGNxd21zeHl6aGZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA4MzY1NTMsImV4cCI6MjA4NjQxMjU1M30.oL8By7ee4UFJVNgzHY2qpPSjiO0ncbSFYewj72xs1eI";
+      const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      const SESSION_KEY = "bypass_labs_session";
+      let currentUser = null,
+        isAdmin = false,
+        allGames = [],
+        favorites = [],
+        currentShareId = null;
+
+      async function initAuth() {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (!raw) {
+          window.location.href = "index.html";
+          return false;
+        }
+        const s = JSON.parse(raw);
+        if (Date.now() - s.timestamp > 86400000) {
+          window.location.href = "index.html";
+          return false;
+        }
+        currentUser = s.username;
+        const { data: cfg } = await sb
+          .from("system_config")
+          .select("value")
+          .eq("key", "admins")
+          .maybeSingle();
+        isAdmin = cfg?.value?.includes(currentUser) || false;
+        document.getElementById("userDisplay").innerText = currentUser;
+        return true;
+      }
+
+      async function loadGames() {
+        const { data } = await sb
+          .from("games")
+          .select("*")
+          .order("created_at", { ascending: false });
+        allGames = data || [];
+        document.getElementById("totalCount").innerText = allGames.length;
+        document.getElementById("myCount").innerText = allGames.filter(
+          (g) => g.submitted_by === currentUser
+        ).length;
+        await loadFavorites();
+        renderGames();
+      }
+
+      async function loadFavorites() {
+        const { data } = await sb
+          .from("favorites")
+          .select("item_id")
+          .eq("user", currentUser)
+          .eq("item_type", "game");
+        favorites = data?.map((f) => f.item_id) || [];
+        document.getElementById("favCount").innerText = favorites.length;
+      }
+
+      async function submitGame() {
+        const name = document.getElementById("gameName").value.trim();
+        const url = document.getElementById("gameUrl").value.trim();
+        const genre = document.getElementById("gameGenre").value;
+        const group = document.getElementById("gameGroup").value.trim();
+        const desc = document.getElementById("gameDesc").value.trim();
+        if (!name || !url) {
+          document.getElementById("submitStatus").innerText =
+            "❌ Name & URL required";
+          return;
+        }
+        await sb
+          .from("games")
+          .insert([
+            {
+              name,
+              url,
+              genre,
+              group,
+              description: desc,
+              submitted_by: currentUser,
+              created_at: new Date(),
+              likes: 0,
+              dislikes: 0,
+            },
+          ]);
+        document.getElementById("submitStatus").innerText = "✅ Added!";
+        document.getElementById("gameName").value = "";
+        document.getElementById("gameUrl").value = "";
+        document.getElementById("gameGroup").value = "";
+        document.getElementById("gameDesc").value = "";
+        loadGames();
+      }
+
+      async function deleteGame(id) {
+        if (!confirm("Delete game?")) return;
+        await sb.from("games").delete().eq("id", id);
+        loadGames();
+      }
+
+      async function toggleFavorite(id) {
+        const exists = favorites.includes(id);
+        if (exists)
+          await sb
+            .from("favorites")
+            .delete()
+            .eq("user", currentUser)
+            .eq("item_type", "game")
+            .eq("item_id", id);
+        else
+          await sb
+            .from("favorites")
+            .insert({
+              user: currentUser,
+              item_type: "game",
+              item_id: id,
+              created_at: new Date(),
+            });
+        await loadFavorites();
+        renderGames();
+      }
+
+      async function react(id, type) {
+        const g = allGames.find((x) => x.id == id);
+        let likes = g.likes || 0,
+          dislikes = g.dislikes || 0;
+        let user_liked = g.user_liked,
+          user_disliked = g.user_disliked;
+        if (type === "like") {
+          if (user_liked) {
+            likes--;
+            user_liked = false;
+          } else {
+            likes++;
+            user_liked = true;
+            if (user_disliked) {
+              dislikes--;
+              user_disliked = false;
+            }
+          }
+        } else {
+          if (user_disliked) {
+            dislikes--;
+            user_disliked = false;
+          } else {
+            dislikes++;
+            user_disliked = true;
+            if (user_liked) {
+              likes--;
+              user_liked = false;
+            }
+          }
+        }
+        await sb.from("games").update({ likes, dislikes }).eq("id", id);
+        await sb
+          .from("reactions")
+          .upsert(
+            {
+              user: currentUser,
+              item_type: "game",
+              item_id: id,
+              vote: user_liked ? "like" : user_disliked ? "dislike" : null,
+            },
+            { onConflict: "user,item_type,item_id" }
+          );
+        await loadGames();
+      }
+
+      async function toggleComments(id) {
+        document.getElementById(`comments-${id}`).classList.toggle("open");
+        if (
+          document.getElementById(`comments-${id}`).classList.contains("open")
+        )
+          loadComments(id);
+      }
+      async function loadComments(id) {
+        const { data } = await sb
+          .from("comments")
+          .select("*")
+          .eq("item_type", "game")
+          .eq("item_id", id);
+        const container = document.getElementById(`commentList-${id}`);
+        container.innerHTML =
+          data
+            ?.map(
+              (c) =>
+                `<div><b>${escapeHtml(c.user)}:</b> ${escapeHtml(
+                  c.comment
+                )}</div>`
+            )
+            .join("") || "<i>No comments</i>";
+      }
+      async function addComment(id) {
+        const input = document.getElementById(`commentInput-${id}`);
+        if (!input.value.trim()) return;
+        await sb
+          .from("comments")
+          .insert({
+            user: currentUser,
+            item_type: "game",
+            item_id: id,
+            comment: input.value,
+            created_at: new Date(),
+          });
+        input.value = "";
+        loadComments(id);
+      }
+
+      function openShareModal(id, name) {
+        currentShareId = id;
+        document.getElementById("shareModal").classList.add("active");
+      }
+      async function sendShare() {
+        const to = document.getElementById("shareUsername").value.trim();
+        if (!to) return;
+        const game = allGames.find((g) => g.id == currentShareId);
+        const msg = `🎮 Shared game: ${game.name}\n${game.url}`;
+        await sb
+          .from("messages")
+          .insert([
+            {
+              sender: currentUser,
+              receiver: to,
+              content: msg,
+              created_at: new Date(),
+            },
+          ]);
+        alert(`Sent to ${to}`);
+        closeModal("shareModal");
+      }
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("active");
+      }
+
+      function renderGames() {
+        const search = document
+          .getElementById("searchInput")
+          .value.toLowerCase();
+        const activeCat =
+          document.querySelector(".chip.active")?.dataset.cat || "all";
+        let filtered = allGames.filter(
+          (g) =>
+            (activeCat === "all" || g.genre === activeCat) &&
+            (g.name.toLowerCase().includes(search) ||
+              g.url.toLowerCase().includes(search))
+        );
+        const container = document.getElementById("gamesGrid");
+        if (!filtered.length) {
+          container.innerHTML = "<div>No games found.</div>";
+          return;
+        }
+        container.innerHTML = filtered
+          .map(
+            (g) => `
+            <div class="card">
+                <h3>🎮 ${escapeHtml(g.name)}</h3>
+                <div class="url">${escapeHtml(g.url)}</div>
+                <div class="cat">🏷️ ${escapeHtml(g.genre)} ${
+              g.group ? `· ${escapeHtml(g.group)}` : ""
+            }</div>
+                <div>${escapeHtml(g.description || "")}</div>
+                <div style="font-size:0.7em;">👤 ${escapeHtml(
+                  g.submitted_by
+                )}</div>
+                <div class="actions">
+                    <button class="action-btn like-btn ${
+                      g.user_liked ? "liked" : ""
+                    }" onclick="react('${g.id}','like')">👍 ${
+              g.likes || 0
+            }</button>
+                    <button class="action-btn dislike-btn ${
+                      g.user_disliked ? "disliked" : ""
+                    }" onclick="react('${g.id}','dislike')">👎 ${
+              g.dislikes || 0
+            }</button>
+                    <button class="action-btn" onclick="toggleComments('${
+                      g.id
+                    }')">💬</button>
+                    <button class="action-btn favorite-btn ${
+                      favorites.includes(g.id) ? "active" : ""
+                    }" onclick="toggleFavorite('${g.id}')">⭐</button>
+                    <button class="action-btn" onclick="openShareModal('${
+                      g.id
+                    }','${escapeHtml(g.name)}')">📤</button>
+                    ${
+                      isAdmin || g.submitted_by === currentUser
+                        ? `<button class="action-btn" style="border-color:#ff003c;" onclick="deleteGame('${g.id}')">🗑</button>`
+                        : ""
+                    }
+                </div>
+                <div id="comments-${g.id}" class="comment-section">
+                    <div id="commentList-${g.id}" class="comment-list"></div>
+                    <input id="commentInput-${
+                      g.id
+                    }" placeholder="Comment..." style="width:70%;"><button onclick="addComment('${
+              g.id
+            }')">Post</button>
+                </div>
+            </div>
+        `
+          )
+          .join("");
+        filtered.forEach((g) => loadComments(g.id));
+      }
+
+      function escapeHtml(s) {
+        return String(s || "").replace(/[&<>]/g, (m) =>
+          m === "&" ? "&amp;" : m === "<" ? "&lt;" : "&gt;"
+        );
+      }
+
+      window.addEventListener("load", async () => {
+        if (await initAuth()) {
+          await loadGames();
+          const genres = [...new Set(allGames.map((g) => g.genre))];
+          const chipsDiv = document.getElementById("categoryChips");
+          chipsDiv.innerHTML =
+            '<div class="chip active" data-cat="all">ALL</div>';
+          genres.forEach((c) => {
+            const chip = document.createElement("div");
+            chip.className = "chip";
+            chip.dataset.cat = c;
+            chip.innerText = c;
+            chip.onclick = () => {
+              document
+                .querySelectorAll(".chip")
+                .forEach((ch) => ch.classList.remove("active"));
+              chip.classList.add("active");
+              renderGames();
+            };
+            chipsDiv.appendChild(chip);
+          });
+        }
+      });
+    </script>
+  </body>
+</html>

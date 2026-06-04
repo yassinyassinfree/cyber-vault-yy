@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <script src="widget-manager.js"></script>
+    <script src="clock-customizer.js"></script>
+    <script src="draggable-elements.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CipherVault - Shop</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            color: #00ff41;
+            font-family: "Courier New", monospace;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        #matrix-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.3;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            border: 2px solid #00ff41;
+            background: rgba(0, 0, 0, 0.95);
+            box-shadow: 0 0 30px rgba(0, 255, 65, 0.5);
+        }
+
+        h1 {
+            font-size: 36px;
+            color: #00ff41;
+            letter-spacing: 6px;
+            text-shadow: 0 0 20px rgba(0, 255, 65, 0.8);
+            margin-bottom: 10px;
+        }
+
+        .user-info {
+            color: #00ffff;
+            font-size: 14px;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.6);
+        }
+
+        .payment-info {
+            margin-top: 20px;
+            padding: 20px;
+            border: 2px solid #ff0055;
+            background: rgba(255, 0, 85, 0.1);
+            color: #ff0055;
+            text-shadow: 0 0 10px rgba(255, 0, 85, 0.6);
+            line-height: 1.8;
+        }
+
+        .payment-info strong {
+            color: #00ffff;
+            text-shadow: 0 0 15px rgba(0, 255, 255, 0.8);
+        }
+
+        .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .product-card {
+            border: 2px solid #00ff41;
+            padding: 30px;
+            background: rgba(0, 0, 0, 0.95);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+            transition: all 0.3s;
+        }
+
+        .product-card:hover {
+            box-shadow: 0 0 40px rgba(0, 255, 65, 0.6);
+            transform: translateY(-5px);
+        }
+
+        .product-name {
+            font-size: 24px;
+            color: #00ffff;
+            margin-bottom: 15px;
+            letter-spacing: 3px;
+            text-shadow: 0 0 15px rgba(0, 255, 255, 0.8);
+        }
+
+        .product-price {
+            font-size: 28px;
+            color: #00ff41;
+            margin: 20px 0;
+            text-shadow: 0 0 20px rgba(0, 255, 65, 0.8);
+        }
+
+        .promo-section {
+            margin: 20px 0;
+        }
+
+        .promo-input {
+            width: 100%;
+            padding: 10px;
+            background: rgba(0, 255, 65, 0.05);
+            border: 2px solid #00ff41;
+            color: #00ff41;
+            font-family: "Courier New", monospace;
+            margin-bottom: 10px;
+        }
+
+        .promo-input:focus {
+            outline: none;
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.6);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: transparent;
+            border: 2px solid #00ff41;
+            color: #00ff41;
+            font-family: "Courier New", monospace;
+            font-size: 14px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            transition: all 0.3s;
+            margin-top: 10px;
+            text-shadow: 0 0 10px rgba(0, 255, 65, 0.6);
+        }
+
+        .btn:hover {
+            background: rgba(0, 255, 65, 0.2);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.8);
+        }
+
+        .btn-admin {
+            border-color: #ff0055;
+            color: #ff0055;
+            text-shadow: 0 0 10px rgba(255, 0, 85, 0.6);
+        }
+
+        .btn-admin:hover {
+            background: rgba(255, 0, 85, 0.2);
+            box-shadow: 0 0 20px rgba(255, 0, 85, 0.8);
+        }
+
+        .admin-panel {
+            border: 3px solid #ff0055;
+            padding: 30px;
+            background: rgba(0, 0, 0, 0.98);
+            margin-top: 40px;
+            box-shadow: 0 0 40px rgba(255, 0, 85, 0.6);
+        }
+
+        .admin-title {
+            font-size: 28px;
+            color: #ff0055;
+            text-align: center;
+            margin-bottom: 30px;
+            letter-spacing: 4px;
+            text-shadow: 0 0 20px rgba(255, 0, 85, 0.8);
+        }
+
+        .orders-list {
+            max-height: 500px;
+            overflow-y: auto;
+            margin-bottom: 30px;
+        }
+
+        .order-card {
+            border: 2px solid #00ffff;
+            padding: 20px;
+            margin-bottom: 15px;
+            background: rgba(0, 0, 0, 0.9);
+            position: relative;
+        }
+
+        .order-card.unpaid {
+            border-color: #ff0055;
+            background: rgba(255, 0, 85, 0.05);
+        }
+
+        .order-card.paid {
+            border-color: #00ff41;
+            background: rgba(0, 255, 65, 0.05);
+        }
+
+        .order-header {
+            color: #00ffff;
+            font-size: 16px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.6);
+        }
+
+        .order-detail {
+            color: #00ff41;
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        .payment-status {
+            display: inline-block;
+            padding: 5px 15px;
+            margin: 10px 0;
+            border: 2px solid;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .payment-status.unpaid {
+            border-color: #ff0055;
+            color: #ff0055;
+            background: rgba(255, 0, 85, 0.1);
+            text-shadow: 0 0 10px rgba(255, 0, 85, 0.8);
+        }
+
+        .payment-status.paid {
+            border-color: #00ff41;
+            color: #00ff41;
+            background: rgba(0, 255, 65, 0.1);
+            text-shadow: 0 0 10px rgba(0, 255, 65, 0.8);
+        }
+
+        .promo-manager {
+            border: 2px solid #ff0055;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.95);
+            margin-top: 20px;
+        }
+
+        .promo-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+
+        .promo-item {
+            border: 1px solid #00ff41;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: rgba(0, 255, 65, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .promo-code {
+            color: #00ffff;
+            font-size: 16px;
+            letter-spacing: 2px;
+        }
+
+        .promo-discount {
+            color: #00ff41;
+            font-size: 18px;
+        }
+
+        .btn-delete,
+        .btn-mark-paid {
+            padding: 8px 15px;
+            background: transparent;
+            border: 2px solid #ff0055;
+            color: #ff0055;
+            cursor: pointer;
+            font-family: "Courier New", monospace;
+            font-size: 12px;
+            margin: 5px;
+        }
+
+        .btn-delete:hover,
+        .btn-mark-paid:hover {
+            background: rgba(255, 0, 85, 0.3);
+        }
+
+        .btn-mark-paid {
+            border-color: #00ff41;
+            color: #00ff41;
+        }
+
+        .btn-mark-paid:hover {
+            background: rgba(0, 255, 65, 0.3);
+        }
+
+        .message {
+            text-align: center;
+            padding: 15px;
+            margin: 20px 0;
+            border: 2px solid #00ff41;
+            background: rgba(0, 255, 65, 0.1);
+            color: #00ff41;
+            text-shadow: 0 0 10px rgba(0, 255, 65, 0.6);
+        }
+
+        .error {
+            border-color: #ff0055;
+            background: rgba(255, 0, 85, 0.1);
+            color: #ff0055;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .back-btn {
+            display: inline-block;
+            padding: 12px 25px;
+            background: transparent;
+            border: 2px solid #00ffff;
+            color: #00ffff;
+            text-decoration: none;
+            font-family: "Courier New", monospace;
+            font-size: 14px;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(0, 255, 255, 0.2);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.8);
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .quantity-btn {
+            width: 40px;
+            height: 40px;
+            background: transparent;
+            border: 2px solid #00ff41;
+            color: #00ff41;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quantity-btn:hover {
+            background: rgba(0, 255, 65, 0.2);
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.6);
+        }
+
+        .quantity-display {
+            font-size: 24px;
+            color: #00ffff;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .total-price {
+            font-size: 20px;
+            color: #ff0055;
+            margin: 15px 0;
+            text-align: center;
+            padding: 10px;
+            border: 2px solid #ff0055;
+            background: rgba(255, 0, 85, 0.1);
+            text-shadow: 0 0 15px rgba(255, 0, 85, 0.8);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            background: transparent;
+            border: 2px solid #00ffff;
+            color: #00ffff;
+            cursor: pointer;
+            font-family: "Courier New", monospace;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active {
+            background: rgba(0, 255, 255, 0.3);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.8);
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #00ff41;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 255, 65, 0.5);
+            border: 1px solid #00ff41;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="matrix-canvas"></canvas>
+
+    <div class="container">
+        <a href="index.html" class="back-btn">← BACK TO PANEL</a>
+
+        <div class="header">
+            <h1>💰 CIPHER SHOP 💰</h1>
+            <div class="user-info">USER: <span id="currentUser">LOADING...</span></div>
+
+            <div class="payment-info">
+                <strong>💵 CASH PAYMENT ONLY 💵</strong><br>
+                Place your order and pay with cash on delivery/pickup<br>
+                Orders will be marked as UNPAID until payment is received<br>
+                Contact admin for payment arrangements
+            </div>
+        </div>
+
+        <div id="shopSection">
+            <div class="shop-grid" id="productsGrid"></div>
+        </div>
+
+        <div id="adminPanel" class="admin-panel hidden">
+            <div class="admin-title">🔥 ADMIN CONTROL PANEL 🔥</div>
+
+            <div>
+                <h3 style="color: #00ffff; margin-bottom: 20px; letter-spacing: 3px;">📦 ORDERS MANAGEMENT</h3>
+
+                <div class="filter-buttons">
+                    <button class="filter-btn active" onclick="filterOrders('all')">ALL</button>
+                    <button class="filter-btn" onclick="filterOrders('unpaid')">UNPAID</button>
+                    <button class="filter-btn" onclick="filterOrders('paid')">PAID</button>
+                </div>
+
+                <div class="orders-list" id="ordersList"></div>
+            </div>
+
+            <div class="promo-manager">
+                <h3 style="color: #ff0055; margin-bottom: 20px; letter-spacing: 3px;">🎟️ PROMO CODE MANAGER</h3>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 20px;">
+                    <input type="text" id="newPromoCode" placeholder="CODE" class="promo-input">
+                    <input type="number" id="newPromoDiscount" placeholder="DISCOUNT %" class="promo-input" min="1"
+                        max="100">
+                    <button onclick="createPromoCode()" class="btn">CREATE PROMO</button>
+                </div>
+
+                <div class="promo-list" id="promoList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, getDocs, deleteDoc, addDoc } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBSmvM2LWEHd3A2bCgl599CNGQzLfdI2xc",
+            authDomain: "the-rizzlers-web.firebaseapp.com",
+            projectId: "the-rizzlers-web",
+            storageBucket: "the-rizzlers-web.firebasestorage.app",
+            messagingSenderId: "788402125100",
+            appId: "1:788402125100:web:23fe21abb559379dd19489",
+            measurementId: "G-8DSLJZX3VE",
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        window.firebaseDb = db;
+        window.firebaseDoc = doc;
+        window.firebaseGetDoc = getDoc;
+        window.firebaseSetDoc = setDoc;
+        window.firebaseUpdateDoc = updateDoc;
+        window.firebaseCollection = collection;
+        window.firebaseGetDocs = getDocs;
+        window.firebaseDeleteDoc = deleteDoc;
+        window.firebaseAddDoc = addDoc;
+    </script>
+
+    <script>
+        // Matrix Rain Effect
+        const canvas = document.getElementById('matrix-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const matrix = "ABCDEFGHIJKLMNOPQRSTUVWXYZ123456789@#$%^&*";
+        const matrixChars = matrix.split("");
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const drops = [];
+
+        for (let i = 0; i < columns; i++) {
+            drops[i] = Math.random() * -100;
+        }
+
+        function drawMatrix() {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#00ff41";
+            ctx.font = fontSize + "px monospace";
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = matrixChars[Math.floor(Math.random() * matrixChars.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        setInterval(drawMatrix, 35);
+
+        // Product definitions - REAL MONEY PRICES (EGP)
+        const products = [
+            { id: 'fart-spray', name: 'FART SPRAY', price: 20, emoji: '💨' },
+            { id: 'ixl', name: 'IXL cheats', price: 200, emoji: '✅' }
+        ];
+
+        let currentUser = null;
+        let isAdmin = false;
+        let quantities = {};
+        let currentFilter = 'all';
+
+        // Initialize quantities
+        products.forEach(p => quantities[p.id] = 1);
+
+        // Check authentication
+        function checkAuth() {
+            const session = localStorage.getItem('bypass_labs_session');
+            if (!session) {
+                window.location.href = 'index.html';
+                return false;
+            }
+
+            try {
+                const sessionData = JSON.parse(session);
+                const now = Date.now();
+                const sessionAge = now - sessionData.timestamp;
+                const SESSION_DURATION = 24 * 60 * 60 * 1000;
+
+                if (sessionAge >= SESSION_DURATION) {
+                    localStorage.removeItem('bypass_labs_session');
+                    window.location.href = 'index.html';
+                    return false;
+                }
+
+                currentUser = sessionData.username;
+                document.getElementById('currentUser').textContent = currentUser;
+                return true;
+            } catch (e) {
+                window.location.href = 'index.html';
+                return false;
+            }
+        }
+
+        // Check if user is admin
+        async function checkAdminStatus() {
+            try {
+                const systemDoc = await window.firebaseGetDoc(
+                    window.firebaseDoc(window.firebaseDb, 'bypass_labs', 'system_data')
+                );
+
+                if (systemDoc.exists()) {
+                    const data = systemDoc.data();
+                    isAdmin = data.admins && data.admins.includes(currentUser);
+
+                    if (isAdmin) {
+                        document.getElementById('adminPanel').classList.remove('hidden');
+                        loadOrders();
+                        loadPromoCodes();
+                    }
+                }
+            } catch (error) {
+                console.error('Error checking admin status:', error);
+            }
+        }
+
+        // Render products
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = '';
+
+            products.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+
+                // Special handling for jumpscare - add target username input
+                const isJumpscare = product.id === 'jumpscare';
+
+                card.innerHTML = `
+                    <div class="product-name">${product.emoji} ${product.name}</div>
+                    <div class="product-price">${product.price} EGP</div>
+                    
+                    <div class="quantity-control">
+                        <button class="quantity-btn" onclick="changeQuantity('${product.id}', -1)">-</button>
+                        <div class="quantity-display" id="qty-${product.id}">1</div>
+                        <button class="quantity-btn" onclick="changeQuantity('${product.id}', 1)">+</button>
+                    </div>
+
+                    ${isJumpscare ? `
+                        <div class="promo-section">
+                            <input type="text" 
+                                   class="promo-input" 
+                                   id="target-${product.id}" 
+                                   placeholder="TARGET USERNAME (who gets scared)"
+                                   style="margin-bottom: 10px;">
+                        </div>
+                    ` : ''}
+
+                    <div class="promo-section">
+                        <input type="text" 
+                               class="promo-input" 
+                               id="promo-${product.id}" 
+                               placeholder="PROMO CODE">
+                        <button class="btn" onclick="applyPromo('${product.id}')">APPLY PROMO</button>
+                        <div id="discount-${product.id}" style="color: #00ffff; margin-top: 10px; text-align: center;"></div>
+                    </div>
+
+                    <div class="total-price" id="total-${product.id}">TOTAL: ${product.price} EGP</div>
+
+                    <button class="btn" onclick="placeOrder('${product.id}')">PLACE ORDER (PAY CASH)</button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Change quantity
+        window.changeQuantity = function (productId, delta) {
+            quantities[productId] = Math.max(1, quantities[productId] + delta);
+            document.getElementById(`qty-${productId}`).textContent = quantities[productId];
+            updateTotalPrice(productId);
+        };
+
+        // Update total price display
+        function updateTotalPrice(productId) {
+            const product = products.find(p => p.id === productId);
+            const quantity = quantities[productId];
+            let total = product.price * quantity;
+
+            const discount = appliedDiscounts[productId] || 0;
+            if (discount > 0) {
+                total = Math.floor(total * (1 - discount / 100));
+            }
+
+            document.getElementById(`total-${productId}`).textContent = `TOTAL: ${total} EGP`;
+        }
+
+        // Apply promo code
+        let appliedDiscounts = {};
+
+        window.applyPromo = async function (productId) {
+            const promoInput = document.getElementById(`promo-${productId}`);
+            const promoCode = promoInput.value.trim().toUpperCase();
+            const discountDiv = document.getElementById(`discount-${productId}`);
+
+            if (!promoCode) {
+                discountDiv.textContent = '';
+                appliedDiscounts[productId] = 0;
+                updateTotalPrice(productId);
+                return;
+            }
+
+            try {
+                const promoDoc = await window.firebaseGetDoc(
+                    window.firebaseDoc(window.firebaseDb, 'promo_codes', promoCode)
+                );
+
+                if (promoDoc.exists()) {
+                    const discount = promoDoc.data().discount;
+                    appliedDiscounts[productId] = discount;
+                    discountDiv.textContent = `✓ ${discount}% DISCOUNT APPLIED`;
+                    discountDiv.style.color = '#00ff41';
+                    updateTotalPrice(productId);
+                } else {
+                    appliedDiscounts[productId] = 0;
+                    discountDiv.textContent = '✗ INVALID CODE';
+                    discountDiv.style.color = '#ff0055';
+                    updateTotalPrice(productId);
+                }
+            } catch (error) {
+                console.error('Error applying promo:', error);
+                discountDiv.textContent = '✗ ERROR';
+                discountDiv.style.color = '#ff0055';
+            }
+        };
+
+        // Place order (cash payment)
+        window.placeOrder = async function (productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const quantity = quantities[productId];
+            let totalPrice = product.price * quantity;
+
+            const discount = appliedDiscounts[productId] || 0;
+            if (discount > 0) {
+                totalPrice = Math.floor(totalPrice * (1 - discount / 100));
+            }
+
+            // For jumpscare, get target username
+            let targetUsername = null;
+            if (productId === 'jumpscare') {
+                const targetInput = document.getElementById(`target-${productId}`);
+                targetUsername = targetInput ? targetInput.value.trim() : '';
+
+                if (!targetUsername) {
+                    showMessage('❌ PLEASE ENTER TARGET USERNAME!', true);
+                    return;
+                }
+            }
+
+            try {
+                // Create order with target username for jumpscare
+                const orderData = {
+                    username: currentUser,
+                    product: product.name,
+                    quantity: quantity,
+                    originalPrice: product.price * quantity,
+                    finalPrice: totalPrice,
+                    discount: discount,
+                    timestamp: new Date().toISOString(),
+                    paymentStatus: 'unpaid',
+                    paymentMethod: 'cash',
+                    productId: productId
+                };
+
+                // Add target username for jumpscare
+                if (targetUsername) {
+                    orderData.targetUsername = targetUsername;
+                }
+
+                await window.firebaseAddDoc(
+                    window.firebaseCollection(window.firebaseDb, 'orders'),
+                    orderData
+                );
+
+                showMessage(`✅ ORDER PLACED! ${product.name} x${quantity} for ${totalPrice} EGP - PAY CASH`, false);
+
+                // Reset quantity and promo
+                quantities[productId] = 1;
+                document.getElementById(`qty-${productId}`).textContent = 1;
+                document.getElementById(`promo-${productId}`).value = '';
+                document.getElementById(`discount-${productId}`).textContent = '';
+                if (document.getElementById(`target-${productId}`)) {
+                    document.getElementById(`target-${productId}`).value = '';
+                }
+                appliedDiscounts[productId] = 0;
+                updateTotalPrice(productId);
+
+                if (isAdmin) {
+                    loadOrders();
+                }
+            } catch (error) {
+                console.error('Error placing order:', error);
+                showMessage('❌ ORDER FAILED!', true);
+            }
+        };
+
+        // Filter orders
+        window.filterOrders = function (filter) {
+            currentFilter = filter;
+
+            // Update active button
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            loadOrders();
+        };
+
+        // Load orders (admin)
+        async function loadOrders() {
+            try {
+                const ordersCol = window.firebaseCollection(window.firebaseDb, 'orders');
+                const ordersSnapshot = await window.firebaseGetDocs(ordersCol);
+                const ordersList = document.getElementById('ordersList');
+                ordersList.innerHTML = '';
+
+                if (ordersSnapshot.empty) {
+                    ordersList.innerHTML = '<div style="color: #00ffff; text-align: center; padding: 20px;">NO ORDERS YET</div>';
+                    return;
+                }
+
+                const orders = [];
+                ordersSnapshot.forEach(doc => {
+                    orders.push({ id: doc.id, ...doc.data() });
+                });
+
+                // Filter orders
+                let filteredOrders = orders;
+                if (currentFilter === 'paid') {
+                    filteredOrders = orders.filter(o => o.paymentStatus === 'paid');
+                } else if (currentFilter === 'unpaid') {
+                    filteredOrders = orders.filter(o => o.paymentStatus === 'unpaid');
+                }
+
+                // Sort by timestamp (newest first)
+                filteredOrders.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+                if (filteredOrders.length === 0) {
+                    ordersList.innerHTML = `<div style="color: #00ffff; text-align: center; padding: 20px;">NO ${currentFilter.toUpperCase()} ORDERS</div>`;
+                    return;
+                }
+
+                filteredOrders.forEach(order => {
+                    const orderCard = document.createElement('div');
+                    orderCard.className = `order-card ${order.paymentStatus}`;
+
+                    const date = new Date(order.timestamp).toLocaleString();
+                    const discountText = order.discount > 0 ? ` (-${order.discount}%)` : '';
+
+                    orderCard.innerHTML = `
+                        <div class="order-header">ORDER #${order.id.substring(0, 8).toUpperCase()}</div>
+                        <div class="order-detail">👤 USER: ${order.username}</div>
+                        <div class="order-detail">📦 PRODUCT: ${order.product} x${order.quantity}</div>
+                        ${order.targetUsername ? `<div class="order-detail" style="color: #ff0055; text-shadow: 0 0 10px rgba(255, 0, 85, 0.8);">🎯 TARGET: ${order.targetUsername}</div>` : ''}
+                        <div class="order-detail">💰 PRICE: ${order.originalPrice} EGP → ${order.finalPrice} EGP${discountText}</div>
+                        <div class="order-detail">📅 DATE: ${date}</div>
+                        <div class="order-detail">💵 PAYMENT: ${order.paymentMethod.toUpperCase()}</div>
+                        <div class="payment-status ${order.paymentStatus}">${order.paymentStatus.toUpperCase()}</div>
+                        <div style="margin-top: 15px;">
+                            ${order.paymentStatus === 'unpaid' ?
+                            `<button class="btn-mark-paid" onclick="markAsPaid('${order.id}')">✓ MARK AS PAID</button>` :
+                            `<button class="btn-mark-paid" onclick="markAsUnpaid('${order.id}')">✗ MARK AS UNPAID</button>`
+                        }
+                            <button class="btn-delete" onclick="deleteOrder('${order.id}')">DELETE ORDER</button>
+                        </div>
+                    `;
+                    ordersList.appendChild(orderCard);
+                });
+            } catch (error) {
+                console.error('Error loading orders:', error);
+            }
+        }
+
+        // Mark order as paid (admin)
+        window.markAsPaid = async function (orderId) {
+            try {
+                // Get the order details first
+                const orderDoc = await window.firebaseGetDoc(
+                    window.firebaseDoc(window.firebaseDb, 'orders', orderId)
+                );
+
+                if (!orderDoc.exists()) {
+                    showMessage('❌ ORDER NOT FOUND', true);
+                    return;
+                }
+
+                const orderData = orderDoc.data();
+
+                // Update order status to paid
+                await window.firebaseUpdateDoc(
+                    window.firebaseDoc(window.firebaseDb, 'orders', orderId),
+                    { paymentStatus: 'paid' }
+                );
+
+                // If it's a jumpscare order with target username, activate it
+                if (orderData.productId === 'jumpscare' && orderData.targetUsername) {
+                    await activateJumpscare(orderData.targetUsername, orderId, orderData.username);
+                }
+
+                showMessage('✅ ORDER MARKED AS PAID', false);
+                loadOrders();
+            } catch (error) {
+                console.error('Error marking as paid:', error);
+                showMessage('❌ UPDATE FAILED', true);
+            }
+        };
+
+        // Mark order as unpaid (admin)
+        window.markAsUnpaid = async function (orderId) {
+            try {
+                await window.firebaseUpdateDoc(
+                    window.firebaseDoc(window.firebaseDb, 'orders', orderId),
+                    { paymentStatus: 'unpaid' }
+                );
+                showMessage('✅ ORDER MARKED AS UNPAID', false);
+                loadOrders();
+            } catch (error) {
+                console.error('Error marking as unpaid:', error);
+                showMessage('❌ UPDATE FAILED', true);
+            }
+        };
+
+        // Delete order (admin)
+        window.deleteOrder = async function (orderId) {
+            if (!confirm('DELETE THIS ORDER?')) return;
+
+            try {
+                await window.firebaseDeleteDoc(
+                    window.firebaseDoc(window.firebaseDb, 'orders', orderId)
+                );
+                showMessage('✅ ORDER DELETED', false);
+                loadOrders();
+            } catch (error) {
+                console.error('Error deleting order:', error);
+                showMessage('❌ DELETE FAILED', true);
+            }
+        };
+
+        // Activate jumpscare for target user
+        async function activateJumpscare(targetUsername, orderId, purchasedBy) {
+            try {
+                await window.firebaseSetDoc(
+                    window.firebaseDoc(window.firebaseDb, 'active_jumpscares', targetUsername),
+                    {
+                        active: true,
+                        orderId: orderId,
+                        activatedAt: new Date().toISOString(),
+                        purchasedBy: purchasedBy
+                    }
+                );
+                console.log(`✅ Jumpscare activated for ${targetUsername}`);
+                showMessage(`🎯 JUMPSCARE ACTIVATED FOR ${targetUsername.toUpperCase()}!`, false);
+            } catch (error) {
+                console.error('Error activating jumpscare:', error);
+            }
+        }
+
+        // Create promo code (admin)
+        window.createPromoCode = async function () {
+            const codeInput = document.getElementById('newPromoCode');
+            const discountInput = document.getElementById('newPromoDiscount');
+
+            const code = codeInput.value.trim().toUpperCase();
+            const discount = parseInt(discountInput.value);
+
+            if (!code || !discount || discount < 1 || discount > 100) {
+                showMessage('❌ INVALID PROMO CODE DATA', true);
+                return;
+            }
+
+            try {
+                await window.firebaseSetDoc(
+                    window.firebaseDoc(window.firebaseDb, 'promo_codes', code),
+                    { discount: discount, createdBy: currentUser, createdAt: new Date().toISOString() }
+                );
+
+                codeInput.value = '';
+                discountInput.value = '';
+                showMessage(`✅ PROMO CODE "${code}" CREATED`, false);
+                loadPromoCodes();
+            } catch (error) {
+                console.error('Error creating promo:', error);
+                showMessage('❌ CREATION FAILED', true);
+            }
+        };
+
+        // Load promo codes (admin)
+        async function loadPromoCodes() {
+            try {
+                const promosCol = window.firebaseCollection(window.firebaseDb, 'promo_codes');
+                const promosSnapshot = await window.firebaseGetDocs(promosCol);
+                const promoList = document.getElementById('promoList');
+                promoList.innerHTML = '';
+
+                if (promosSnapshot.empty) {
+                    promoList.innerHTML = '<div style="color: #00ffff; text-align: center; padding: 20px;">NO PROMO CODES</div>';
+                    return;
+                }
+
+                promosSnapshot.forEach(doc => {
+                    const promo = doc.data();
+                    const promoItem = document.createElement('div');
+                    promoItem.className = 'promo-item';
+                    promoItem.innerHTML = `
+                        <div class="promo-code">${doc.id}</div>
+                        <div class="promo-discount">${promo.discount}% OFF</div>
+                        <button class="btn-delete" onclick="deletePromo('${doc.id}')">DELETE</button>
+                    `;
+                    promoList.appendChild(promoItem);
+                });
+            } catch (error) {
+                console.error('Error loading promo codes:', error);
+            }
+        }
+
+        // Delete promo code (admin)
+        window.deletePromo = async function (code) {
+            if (!confirm(`DELETE PROMO CODE "${code}"?`)) return;
+
+            try {
+                await window.firebaseDeleteDoc(
+                    window.firebaseDoc(window.firebaseDb, 'promo_codes', code)
+                );
+                showMessage('✅ PROMO DELETED', false);
+                loadPromoCodes();
+            } catch (error) {
+                console.error('Error deleting promo:', error);
+                showMessage('❌ DELETE FAILED', true);
+            }
+        };
+
+        // Show message
+        function showMessage(text, isError) {
+            const existingMsg = document.querySelector('.message');
+            if (existingMsg) existingMsg.remove();
+
+            const msg = document.createElement('div');
+            msg.className = 'message' + (isError ? ' error' : '');
+            msg.textContent = text;
+            document.querySelector('.container').insertBefore(msg, document.getElementById('shopSection'));
+
+            setTimeout(() => msg.remove(), 4000);
+        }
+
+        // Initialize
+        window.addEventListener('load', async () => {
+            if (checkAuth()) {
+                await checkAdminStatus();
+                renderProducts();
+            }
+        });
+    </script>
+</body>
+
+</html>

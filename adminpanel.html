@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ixl</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <!-- Supabase -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/supabase-js/2.38.0/umd/index.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #181818;
+            color: #00ff41;
+            font-family: 'Fira Mono', 'Consolas', 'Courier New', monospace;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            border: 2px solid #00ff41;
+            border-radius: 10px;
+            background: rgba(0, 255, 65, 0.1);
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            text-shadow: 0 0 10px #00ff41;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.8;
+        }
+        
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .admin-card {
+            background: rgba(0, 255, 65, 0.05);
+            border: 2px solid #00ff41;
+            border-radius: 10px;
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+        
+        .admin-card:hover {
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .card-title {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #00ff41;
+            text-shadow: 0 0 5px #00ff41;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .input-field {
+            width: 100%;
+            background: #181818;
+            color: #00ff41;
+            border: 2px solid #00ff41;
+            border-radius: 5px;
+            padding: 10px;
+            font-size: 1em;
+            font-family: inherit;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.5);
+        }
+        
+        .btn {
+            background: #181818;
+            color: #00ff41;
+            border: 2px solid #00ff41;
+            border-radius: 5px;
+            padding: 12px 20px;
+            font-size: 1em;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+        
+        .btn:hover {
+            background: #00ff41;
+            color: #181818;
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.5);
+        }
+        
+        .btn-danger {
+            border-color: #ff4141;
+            color: #ff4141;
+        }
+        
+        .btn-danger:hover {
+            background: #ff4141;
+            color: #181818;
+            box-shadow: 0 0 15px rgba(255, 65, 65, 0.5);
+        }
+        
+        .users-list {
+            background: rgba(0, 255, 65, 0.05);
+            border: 2px solid #00ff41;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .user-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #00ff41;
+            border-radius: 5px;
+            background: rgba(0, 255, 65, 0.1);
+        }
+        
+        .user-info {
+            flex-grow: 1;
+        }
+        
+        .user-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .status {
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 0.8em;
+            margin-left: 10px;
+        }
+        
+        .status.active {
+            background: rgba(0, 255, 65, 0.3);
+            color: #00ff41;
+        }
+        
+        .status.inactive {
+            background: rgba(255, 65, 65, 0.3);
+            color: #ff4141;
+        }
+        
+        .message {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            display: none;
+        }
+        
+        .message.success {
+            background: rgba(0, 255, 65, 0.2);
+            border: 1px solid #00ff41;
+            color: #00ff41;
+        }
+        
+        .message.error {
+            background: rgba(255, 65, 65, 0.2);
+            border: 1px solid #ff4141;
+            color: #ff4141;
+        }
+        
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: #00ff41;
+            color: #181818;
+            border: none;
+            border-radius: 50px;
+            padding: 15px;
+            cursor: pointer;
+            font-size: 1.2em;
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover {
+            background: #181818;
+            color: #00ff41;
+            border: 2px solid #00ff41;
+        }
+        
+        @media (max-width: 768px) {
+            .admin-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .user-item {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .user-actions {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="back-btn" onclick="window.location.href='index.html'">
+        <i class="fas fa-arrow-left"></i>
+    </button>
+    
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-shield-alt"></i> Eclipse Hub Admin Panel</h1>
+            <p>Manage users and system settings</p>
+        </div>
+        
+        <div class="admin-grid">
+            <!-- Add User Card -->
+            <div class="admin-card">
+                <h2 class="card-title"><i class="fas fa-user-plus"></i> Add User</h2>
+                <div class="input-group">
+                    <label for="newUsername">Username:</label>
+                    <input type="text" id="newUsername" class="input-field" placeholder="Enter username">
+                </div>
+                <div class="input-group">
+                    <label for="newUserEmail">Email (Optional):</label>
+                    <input type="email" id="newUserEmail" class="input-field" placeholder="Enter email">
+                </div>
+                <button id="addUserBtn" class="btn">
+                    <i class="fas fa-plus"></i> Add User
+                </button>
+                <div id="addUserMessage" class="message"></div>
+            </div>
+            
+            <!-- Remove/Ban User Card -->
+            <div class="admin-card">
+                <h2 class="card-title"><i class="fas fa-user-times"></i> Remove/Ban User</h2>
+                <div class="input-group">
+                    <label for="removeUsername">Username:</label>
+                    <input type="text" id="removeUsername" class="input-field" placeholder="Enter username to remove">
+                </div>
+                <button id="banUserBtn" class="btn btn-danger">
+                    <i class="fas fa-ban"></i> Ban User
+                </button>
+                <button id="removeUserBtn" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> Delete User
+                </button>
+                <div id="removeUserMessage" class="message"></div>
+            </div>
+            
+            <!-- Change Admin Password Card -->
+            <div class="admin-card">
+                <h2 class="card-title"><i class="fas fa-key"></i> Change Admin Password</h2>
+                <div class="input-group">
+                    <label for="currentAdminPassword">Current Password:</label>
+                    <input type="password" id="currentAdminPassword" class="input-field" placeholder="Enter current password">
+                </div>
+                <div class="input-group">
+                    <label for="newAdminPassword">New Password:</label>
+                    <input type="password" id="newAdminPassword" class="input-field" placeholder="Enter new password">
+                </div>
+                <div class="input-group">
+                    <label for="confirmAdminPassword">Confirm New Password:</label>
+                    <input type="password" id="confirmAdminPassword" class="input-field" placeholder="Confirm new password">
+                </div>
+                <button id="changePasswordBtn" class="btn">
+                    <i class="fas fa-lock"></i> Change Password
+                </button>
+                <div id="passwordMessage" class="message"></div>
+            </div>
+            
+            <!-- System Stats Card -->
+            <div class="admin-card">
+                <h2 class="card-title"><i class="fas fa-chart-bar"></i> System Stats</h2>
+                <div id="systemStats">
+                    <p><strong>Total Users:</strong> <span id="totalUsers">Loading...</span></p>
+                    <p><strong>Active Users:</strong> <span id="activeUsers">Loading...</span></p>
+                    <p><strong>Banned Users:</strong> <span id="bannedUsers">Loading...</span></p>
+                    <p><strong>Last Updated:</strong> <span id="lastUpdated">Loading...</span></p>
+                </div>
+                <button id="refreshStatsBtn" class="btn">
+                    <i class="fas fa-sync-alt"></i> Refresh Stats
+                </button>
+            </div>
+        </div>
+        
+        <!-- Users List -->
+        <div class="users-list">
+            <h2 class="card-title"><i class="fas fa-users"></i> All Users</h2>
+            <div id="usersList">
+                Loading users...
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Supabase configuration
+        const SUPABASE_URL = 'https://wkcwdyeeiwivxjyhhtci.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndrY3dkeWVlaXdpdnhqeWhodGNpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTc3NzE5MjMsImV4cCI6MjA3MzM0NzkyM30.Sj98f4taDZw171zRZgvNzlnQdIjMOFgfriQ2ozU57QY';
+        const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        
+        // DOM elements
+        const addUserBtn = document.getElementById('addUserBtn');
+        const banUserBtn = document.getElementById('banUserBtn');
+        const removeUserBtn = document.getElementById('removeUserBtn');
+        const changePasswordBtn = document.getElementById('changePasswordBtn');
+        const refreshStatsBtn = document.getElementById('refreshStatsBtn');
+        
+        // Input elements
+        const newUsername = document.getElementById('newUsername');
+        const newUserEmail = document.getElementById('newUserEmail');
+        const removeUsername = document.getElementById('removeUsername');
+        const currentAdminPassword = document.getElementById('currentAdminPassword');
+        const newAdminPassword = document.getElementById('newAdminPassword');
+        const confirmAdminPassword = document.getElementById('confirmAdminPassword');
+        
+        // Message elements
+        const addUserMessage = document.getElementById('addUserMessage');
+        const removeUserMessage = document.getElementById('removeUserMessage');
+        const passwordMessage = document.getElementById('passwordMessage');
+        
+        // Stats elements
+        const totalUsers = document.getElementById('totalUsers');
+        const activeUsers = document.getElementById('activeUsers');
+        const bannedUsers = document.getElementById('bannedUsers');
+        const lastUpdated = document.getElementById('lastUpdated');
+        const usersList = document.getElementById('usersList');
+        
+        // Initialize admin panel
+        async function initializeAdmin() {
+            await loadUsers();
+            await loadStats();
+            await initializeDatabase();
+        }
+        
+        // Initialize database tables if they don't exist
+        async function initializeDatabase() {
+            try {
+                // Create users table if it doesn't exist
+                const { data: users, error: usersError } = await supabase
+                    .from('users')
+                    .select('*')
+                    .limit(1);
+                
+                if (usersError && usersError.code === '42P01') {
+                    // Table doesn't exist, we need to create it manually in Supabase
+                    console.log('Users table does not exist. Please create it in Supabase.');
+                }
+                
+                // Create admin_settings table if it doesn't exist
+                const { data: settings, error: settingsError } = await supabase
+                    .from('admin_settings')
+                    .select('*')
+                    .limit(1);
+                
+                if (settingsError && settingsError.code === '42P01') {
+                    console.log('Admin settings table does not exist. Please create it in Supabase.');
+                }
+                
+                // Insert default users if table is empty
+                const { data: existingUsers } = await supabase
+                    .from('users')
+                    .select('*');
+                
+                if (existingUsers && existingUsers.length === 0) {
+                    await supabase
+                        .from('users')
+                        .insert([
+                            { username: 'yassinyassinfree', email: null, is_active: true, created_at: new Date().toISOString() },
+                            { username: 'mody', email: null, is_active: true, created_at: new Date().toISOString() }
+                        ]);
+                }
+                
+                // Insert default admin password if not exists
+                const { data: adminSettings } = await supabase
+                    .from('admin_settings')
+                    .select('*')
+                    .eq('setting_name', 'admin_password');
+                
+                if (!adminSettings || adminSettings.length === 0) {
+                    await supabase
+                        .from('admin_settings')
+                        .insert({
+                            setting_name: 'admin_password',
+                            setting_value: '890-',
+                            updated_at: new Date().toISOString()
+                        });
+                }
+                
+            } catch (error) {
+                console.error('Error initializing database:', error);
+            }
+        }
+        
+        // Show message function
+        function showMessage(element, message, type) {
+            element.textContent = message;
+            element.className = `message ${type}`;
+            element.style.display = 'block';
+            setTimeout(() => {
+                element.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Add user function
+        addUserBtn.addEventListener('click', async () => {
+            const username = newUsername.value.trim();
+            const email = newUserEmail.value.trim() || null;
+            
+            if (!username) {
+                showMessage(addUserMessage, 'Please enter a username', 'error');
+                return;
+            }
+            
+            try {
+                // Check if user already exists
+                const { data: existingUser } = await supabase
+                    .from('users')
+                    .select('*')
+                    .eq('username', username);
+                
+                if (existingUser && existingUser.length > 0) {
+                    showMessage(addUserMessage, 'Username already exists', 'error');
+                    return;
+                }
+                
+                // Add new user
+                const { error } = await supabase
+                    .from('users')
+                    .insert({
+                        username: username,
+                        email: email,
+                        is_active: true,
+                        created_at: new Date().toISOString()
+                    });
+                
+                if (error) throw error;
+                
+                showMessage(addUserMessage, 'User added successfully!', 'success');
+                newUsername.value = '';
+                newUserEmail.value = '';
+                await loadUsers();
+                await loadStats();
+                
+            } catch (error) {
+                console.error('Error adding user:', error);
+                showMessage(addUserMessage, 'Error adding user: ' + error.message, 'error');
+            }
+        });
+        
+        // Ban user function
+        banUserBtn.addEventListener('click', async () => {
+            const username = removeUsername.value.trim();
+            
+            if (!username) {
+                showMessage(removeUserMessage, 'Please enter a username', 'error');
+                return;
+            }
+            
+            try {
+                const { error } = await supabase
+                    .from('users')
+                    .update({ is_active: false })
+                    .eq('username', username);
+                
+                if (error) throw error;
+                
+                showMessage(removeUserMessage, 'User banned successfully!', 'success');
+                removeUsername.value = '';
+                await loadUsers();
+                await loadStats();
+                
+            } catch (error) {
+                console.error('Error banning user:', error);
+                showMessage(removeUserMessage, 'Error banning user: ' + error.message, 'error');
+            }
+        });
+        
+        // Remove user function
+        removeUserBtn.addEventListener('click', async () => {
+            const username = removeUsername.value.trim();
+            
+            if (!username) {
+                showMessage(removeUserMessage, 'Please enter a username', 'error');
+                return;
+            }
+            
+            if (!confirm(`Are you sure you want to permanently delete user "${username}"?`)) {
+                return;
+            }
+            
+            try {
+                const { error } = await supabase
+                    .from('users')
+                    .delete()
+                    .eq('username', username);
+                
+                if (error) throw error;
+                
+                showMessage(removeUserMessage, 'User deleted successfully!', 'success');
+                removeUsername.value = '';
+                await loadUsers();
+                await loadStats();
+                
+            } catch (error) {
+                console.error('Error deleting user:', error);
+                showMessage(removeUserMessage, 'Error deleting user: ' + error.message, 'error');
+            }
+        });
+        
+        // Change admin password function
+        changePasswordBtn.addEventListener('click', async () => {
+            const current = currentAdminPassword.value;
+            const newPass = newAdminPassword.value;
+            const confirm = confirmAdminPassword.value;
+            
+            if (!current || !newPass || !confirm) {
+                showMessage(passwordMessage, 'Please fill all password fields', 'error');
+                return;
+            }
+            
+            if (newPass !== confirm) {
+                showMessage(passwordMessage, 'New passwords do not match', 'error');
+                return;
+            }
+            
+            try {
+                // Verify current password
+                const { data: currentPassword } = await supabase
+                    .from('admin_settings')
+                    .select('setting_value')
+                    .eq('setting_name', 'admin_password')
+                    .single();
+                
+                if (!currentPassword || currentPassword.setting_value !== current) {
+                    showMessage(passwordMessage, 'Current password is incorrect', 'error');
+                    return;
+                }
+                
+                // Update password
+                const { error } = await supabase
+                    .from('admin_settings')
+                    .update({
+                        setting_value: newPass,
+                        updated_at: new Date().toISOString()
+                    })
+                    .eq('setting_name', 'admin_password');
+                
+                if (error) throw error;
+                
+                showMessage(passwordMessage, 'Admin password changed successfully!', 'success');
+                currentAdminPassword.value = '';
+                newAdminPassword.value = '';
+                confirmAdminPassword.value = '';
+                
+            } catch (error) {
+                console.error('Error changing password:', error);
+                showMessage(passwordMessage, 'Error changing password: ' + error.message, 'error');
+            }
+        });
+        
+        // Load users function
+        async function loadUsers() {
+            try {
+                const { data, error } = await supabase
+                    .from('users')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+                
+                if (error) throw error;
+                
+                if (data && data.length > 0) {
+                    usersList.innerHTML = data.map(user => `
+                        <div class="user-item">
+                            <div class="user-info">
+                                <strong>${user.username}</strong>
+                                ${user.email ? `<br><small>${user.email}</small>` : ''}
+                                <span class="status ${user.is_active ? 'active' : 'inactive'}">
+                                    ${user.is_active ? 'Active' : 'Banned'}
+                                </span>
+                            </div>
+                            <div class="user-actions">
+                                <button class="btn btn-small" onclick="toggleUserStatus('${user.username}', ${user.is_active})">
+                                    ${user.is_active ? 'Ban' : 'Unban'}
+                                </button>
+                                <button class="btn btn-danger btn-small" onclick="deleteUser('${user.username}')">
+                                    Delete
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    usersList.innerHTML = '<p>No users found.</p>';
+                }
+                
+            } catch (error) {
+                console.error('Error loading users:', error);
+                usersList.innerHTML = '<p style="color: #ff4141;">Error loading users</p>';
+            }
+        }
+        
+        // Load stats function
+        async function loadStats() {
+            try {
+                const { data, error } = await supabase
+                    .from('users')
+                    .select('*');
+                
+                if (error) throw error;
+                
+                const total = data ? data.length : 0;
+                const active = data ? data.filter(user => user.is_active).length : 0;
+                const banned = total - active;
+                
+                totalUsers.textContent = total;
+                activeUsers.textContent = active;
+                bannedUsers.textContent = banned;
+                lastUpdated.textContent = new Date().toLocaleString();
+                
+            } catch (error) {
+                console.error('Error loading stats:', error);
+                totalUsers.textContent = 'Error';
+                activeUsers.textContent = 'Error';
+                bannedUsers.textContent = 'Error';
+            }
+        }
+        
+        // Toggle user status function
+        async function toggleUserStatus(username, currentStatus) {
+            try {
+                const { error } = await supabase
+                    .from('users')
+                    .update({ is_active: !currentStatus })
+                    .eq('username', username);
+                
+                if (error) throw error;
+                
+                await loadUsers();
+                await loadStats();
+                
+            } catch (error) {
+                console.error('Error toggling user status:', error);
+                alert('Error updating user status');
+            }
+        }
+        
+        // Delete user function
+        async function deleteUser(username) {
+            if (!confirm(`Are you sure you want to permanently delete user "${username}"?`)) {
+                return;
+            }
+            
+            try {
+                const { error } = await supabase
+                    .from('users')
+                    .delete()
+                    .eq('username', username);
+                
+                if (error) throw error;
+                
+                await loadUsers();
+                await loadStats();
+                
+            } catch (error) {
+                console.error('Error deleting user:', error);
+                alert('Error deleting user');
+            }
+        }
+        
+        // Refresh stats
+        refreshStatsBtn.addEventListener('click', async () => {
+            await loadStats();
+            await loadUsers();
+        });
+        
+        // Initialize on page load
+        window.addEventListener('load', initializeAdmin);
+    </script>
+</body>
+</html>

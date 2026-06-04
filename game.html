@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBER SPACE SHOOTER</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #000;
+            color: #0f0;
+            overflow: hidden;
+        }
+
+        #gameContainer {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle at center, #001a00 0%, #000 100%);
+        }
+
+        canvas {
+            display: block;
+            border: 2px solid #0f0;
+            box-shadow: 0 0 20px #0f0;
+        }
+
+        .hud {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 20, 0, 0.8);
+            padding: 15px;
+            border: 2px solid #0f0;
+            box-shadow: 0 0 15px #0f0;
+            font-size: 14px;
+            z-index: 10;
+        }
+
+        .hud div {
+            margin: 5px 0;
+            text-shadow: 0 0 5px #0f0;
+        }
+
+        .powers {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+        }
+
+        .power-btn {
+            background: rgba(0, 50, 0, 0.8);
+            border: 2px solid #0f0;
+            color: #0f0;
+            padding: 10px 15px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            text-shadow: 0 0 5px #0f0;
+            box-shadow: 0 0 10px #0f0;
+            transition: all 0.3s;
+        }
+
+        .power-btn:hover:not(:disabled) {
+            background: rgba(0, 100, 0, 0.9);
+            box-shadow: 0 0 20px #0f0;
+        }
+
+        .power-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .power-btn.cooldown {
+            background: rgba(50, 0, 0, 0.8);
+            border-color: #f00;
+            color: #f00;
+        }
+
+        .menu {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 20, 0, 0.95);
+            border: 3px solid #0f0;
+            box-shadow: 0 0 30px #0f0;
+            padding: 30px;
+            text-align: center;
+            z-index: 100;
+            min-width: 400px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .menu h1 {
+            font-size: 32px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #0f0;
+            animation: glitch 2s infinite;
+        }
+
+        @keyframes glitch {
+
+            0%,
+            100% {
+                text-shadow: 0 0 10px #0f0;
+            }
+
+            50% {
+                text-shadow: -2px 0 10px #0f0, 2px 0 10px #f0f;
+            }
+        }
+
+        .menu button {
+            background: transparent;
+            border: 2px solid #0f0;
+            color: #0f0;
+            padding: 15px 30px;
+            margin: 10px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            text-shadow: 0 0 5px #0f0;
+            box-shadow: 0 0 10px #0f0;
+            transition: all 0.3s;
+        }
+
+        .menu button:hover {
+            background: rgba(0, 255, 0, 0.2);
+            box-shadow: 0 0 20px #0f0;
+        }
+
+        .leaderboard {
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .leaderboard-entry {
+            padding: 10px;
+            margin: 5px 0;
+            background: rgba(0, 50, 0, 0.5);
+            border: 1px solid #0f0;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .shop-item {
+            background: rgba(0, 50, 0, 0.5);
+            border: 2px solid #0f0;
+            padding: 15px;
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .shop-item button {
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        #pauseBtn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 50, 0, 0.8);
+            border: 2px solid #0f0;
+            color: #0f0;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            text-shadow: 0 0 5px #0f0;
+            box-shadow: 0 0 10px #0f0;
+            z-index: 10;
+        }
+
+        .boss-warning {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(100, 0, 0, 0.9);
+            border: 3px solid #f00;
+            box-shadow: 0 0 30px #f00;
+            padding: 30px;
+            text-align: center;
+            z-index: 50;
+            font-size: 24px;
+            color: #f00;
+            text-shadow: 0 0 10px #f00;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+
+            50% {
+                transform: translate(-50%, -50%) scale(1.1);
+            }
+        }
+
+        .auth-error {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(100, 0, 0, 0.95);
+            border: 3px solid #f00;
+            box-shadow: 0 0 30px #f00;
+            padding: 40px;
+            text-align: center;
+            z-index: 200;
+        }
+
+        .auth-error h1 {
+            color: #f00;
+            margin-bottom: 20px;
+        }
+
+        .auth-error p {
+            color: #0ff;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="gameContainer">
+        <div class="auth-error hidden" id="authError">
+            <h1>⚠️ ACCESS DENIED</h1>
+            <p>You must be authenticated to play this game.</p>
+            <button onclick="redirectToLogin()">RETURN TO LOGIN</button>
+        </div>
+
+        <canvas id="gameCanvas"></canvas>
+
+        <div class="hud hidden" id="hud">
+            <div>PLAYER: <span id="playerDisplay">Guest</span></div>
+            <div>LEVEL: <span id="levelDisplay">1</span></div>
+            <div>SCORE: <span id="scoreDisplay">0</span></div>
+            <div>CREDITS: $<span id="moneyDisplay">0</span></div>
+            <div>HP: <span id="hpDisplay">100</span></div>
+        </div>
+
+        <button id="pauseBtn" class="hidden">|| PAUSE</button>
+
+        <div class="powers hidden" id="powers">
+            <button class="power-btn" data-power="shield" data-key="1">SHIELD (1)</button>
+            <button class="power-btn" data-power="rapid" data-key="2">RAPID FIRE (2)</button>
+            <button class="power-btn" data-power="nuke" data-key="3">NUKE (3)</button>
+            <button class="power-btn" data-power="laser" data-key="4">LASER (4)</button>
+        </div>
+
+        <div class="menu" id="mainMenu">
+            <h1>>>> CYBER SPACE SHOOTER <<<< /h1>
+                    <p style="color: #0ff; margin-bottom: 20px;">∞ ENDLESS SURVIVAL MODE ∞</p>
+                    <button id="startBtn">▶ START MISSION</button>
+                    <button id="shopBtn">🛒 UPGRADES SHOP</button>
+                    <button id="NAVBtn">SHIP CUSTOMIZATION</button>
+                    <button id="leaderboardBtn">🏆 LEADERBOARD</button>
+                    <button id="logoutBtn">🚪 LOGOUT</button>
+
+        </div>
+
+        <div class="menu hidden" id="shopMenu">
+            <h1>UPGRADES SHOP</h1>
+            <div id="shopItems"></div>
+            <button id="backFromShop">◀ BACK</button>
+        </div>
+
+        <div class="menu hidden" id="leaderboardMenu">
+            <h1>GLOBAL LEADERBOARD</h1>
+            <div class="leaderboard" id="leaderboardList">Loading...</div>
+            <button id="backFromLeaderboard">◀ BACK</button>
+        </div>
+
+        <div class="menu hidden" id="pauseMenu">
+            <h1>⏸ SYSTEM PAUSED</h1>
+            <button id="resumeBtn">▶ RESUME</button>
+            <button id="mainMenuBtn">🏠 MAIN MENU</button>
+        </div>
+
+        <div class="menu hidden" id="gameOverMenu">
+            <h1>💀 MISSION FAILED</h1>
+            <p style="color: #f00; font-size: 20px; margin: 20px 0;">SCORE: <span id="finalScore">0</span></p>
+            <p style="color: #ff0; font-size: 16px; margin-bottom: 20px;">LEVEL: <span id="finalLevel">1</span></p>
+            <button id="restartBtn">🔄 RETRY</button>
+            <button id="menuBtn">🏠 MAIN MENU</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const SUPABASE_URL = 'https://xmfownefhcqwmsxyzhfb.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhtZm93bmVmaGNxd21zeHl6aGZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA4MzY1NTMsImV4cCI6MjA4NjQxMjU1M30.oL8By7ee4UFJVNgzHY2qpPSjiO0ncbSFYewj72xs1eI';
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let currentUsername = null;
+        let gameData = {
+            money: 0,
+            upgrades: {},
+            highScore: 0,
+            maxLevel: 1,
+            ownedDesigns: ['default'],
+            ownedWraps: ['none'],
+            equippedDesign: 'default',
+            equippedWrap: 'none'
+        };
+        let gameState = {
+            playing: false,
+            paused: false,
+            level: 1,
+            score: 0,
+            money: 0,
+            player: {
+                x: canvas.width / 2,
+                y: canvas.height - 100,
+                width: 30,
+                height: 30,
+                speed: 5,
+                hp: 100,
+                maxHp: 100,
+                damage: 10,
+                fireRate: 300
+            },
+            upgrades: {
+                damage: 1,
+                fireRate: 1,
+                health: 1,
+                shield: 1,
+                rapid: 1,
+                nuke: 1,
+                laser: 1
+            },
+            powers: {
+                shield: { active: false, cooldown: 0, maxCooldown: 10000, duration: 5000 },
+                rapid: { active: false, cooldown: 0, maxCooldown: 8000, duration: 4000 },
+                nuke: { cooldown: 0, maxCooldown: 15000 },
+                laser: { active: false, cooldown: 0, maxCooldown: 12000, duration: 3000 }
+            },
+            bullets: [],
+            enemies: [],
+            particles: [],
+            keys: {},
+            lastShot: 0,
+            bossLevel: false
+        };
+
+        const shopItems = [
+            { id: 'damage', name: 'WEAPON DAMAGE', cost: 100, maxLevel: 10 },
+            { id: 'fireRate', name: 'FIRE RATE', cost: 150, maxLevel: 10 },
+            { id: 'health', name: 'MAX HEALTH', cost: 200, maxLevel: 10 },
+            { id: 'shield', name: 'SHIELD DURATION', cost: 250, maxLevel: 5 },
+            { id: 'rapid', name: 'RAPID FIRE', cost: 300, maxLevel: 5 },
+            { id: 'nuke', name: 'NUKE RADIUS', cost: 350, maxLevel: 5 },
+            { id: 'laser', name: 'LASER POWER', cost: 400, maxLevel: 5 }
+        ];
+
+        function checkAuthentication() {
+            try {
+                const sessionData = localStorage.getItem("bypass_labs_session");
+                if (!sessionData) return false;
+                const parsed = JSON.parse(sessionData);
+                if (Date.now() - parsed.timestamp >= 24 * 60 * 60 * 1000) return false;
+                const username = sessionStorage.getItem("currentUsername") || parsed.username;
+                if (username) {
+                    currentUsername = username;
+                    return true;
+                }
+                return false;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function redirectToLogin() {
+            window.location.href = 'index.html';
+        }
+        function redirectToSHIPC() {
+            window.location.href = 'customization.html';
+        }
+
+        window.addEventListener('load', async () => {
+            if (!checkAuthentication()) {
+                document.getElementById('authError').classList.remove('hidden');
+                document.getElementById('mainMenu').classList.add('hidden');
+                return;
+            }
+
+            document.getElementById('playerDisplay').textContent = currentUsername;
+            await loadGameData();
+        });
+
+        async function saveGameData() {
+            const saveData = {
+                money: gameState.money,
+                upgrades: gameState.upgrades,
+                highScore: Math.max(gameState.score, 0)
+            };
+
+            localStorage.setItem(`game_save_${currentUsername}`, JSON.stringify(saveData));
+
+            console.log('Game saved locally');
+        }
+
+        async function loadGameData() {
+            const localData = localStorage.getItem(`game_save_${currentUsername}`);
+            if (localData) {
+                try {
+                    const parsed = JSON.parse(localData);
+                    gameState.money = parsed.money || 0;
+                    gameState.upgrades = parsed.upgrades || gameState.upgrades;
+                    updateHUD();
+                    console.log('Game loaded from localStorage');
+                } catch (e) {
+                    console.error('Error loading game data:', e);
+                }
+            }
+        }
+
+        async function saveToLeaderboard() {
+            const leaderboardData = {
+                username: currentUsername,
+                score: gameState.score,
+                level: gameState.level
+            };
+
+            let leaderboard = JSON.parse(localStorage.getItem('space_shooter_leaderboard') || '[]');
+            const existing = leaderboard.findIndex(e => e.username === currentUsername);
+            if (existing >= 0) {
+                if (gameState.score > leaderboard[existing].score) {
+                    leaderboard[existing] = leaderboardData;
+                }
+            } else {
+                leaderboard.push(leaderboardData);
+            }
+            leaderboard.sort((a, b) => b.score - a.score);
+            leaderboard = leaderboard.slice(0, 10);
+            localStorage.setItem('space_shooter_leaderboard', JSON.stringify(leaderboard));
+
+            console.log('Leaderboard updated');
+        }
+
+        async function loadLeaderboard() {
+            const list = document.getElementById('leaderboardList');
+
+            const localLeaderboard = JSON.parse(localStorage.getItem('space_shooter_leaderboard') || '[]');
+            if (localLeaderboard.length > 0) {
+                list.innerHTML = '';
+                localLeaderboard.forEach((entry, i) => {
+                    const div = document.createElement('div');
+                    div.className = 'leaderboard-entry';
+                    const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '';
+                    div.innerHTML = `
+                        <span>${medal} #${i + 1} @${entry.username}</span>
+                        <span>LVL ${entry.level} | ${entry.score} PTS</span>
+                    `;
+                    list.appendChild(div);
+                });
+            } else {
+                list.innerHTML = '<div style="padding: 20px; color: #666;">NO RECORDS YET<br>Be the first!</div>';
+            }
+        }
+
+        function createParticles(x, y, count, color) {
+            for (let i = 0; i < count; i++) {
+                gameState.particles.push({
+                    x, y,
+                    vx: (Math.random() - 0.5) * 5,
+                    vy: (Math.random() - 0.5) * 5,
+                    life: 1,
+                    color
+                });
+            }
+        }
+
+        function drawPlayer() {
+            const p = gameState.player;
+            ctx.save();
+
+            if (gameState.powers.shield.active) {
+                ctx.strokeStyle = '#0ff';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 45, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            // Yellow advanced fighter ship
+            ctx.shadowColor = '#ff0';
+            ctx.shadowBlur = 20;
+
+            // Main body
+            ctx.fillStyle = '#ffcc00';
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y - 20);
+            ctx.lineTo(p.x - 8, p.y + 15);
+            ctx.lineTo(p.x, p.y + 10);
+            ctx.lineTo(p.x + 8, p.y + 15);
+            ctx.closePath();
+            ctx.fill();
+
+            // Cockpit
+            ctx.fillStyle = '#ff0';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y - 5, 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Left wing
+            ctx.fillStyle = '#ff6600';
+            ctx.beginPath();
+            ctx.moveTo(p.x - 8, p.y);
+            ctx.lineTo(p.x - 25, p.y - 10);
+            ctx.lineTo(p.x - 22, p.y + 5);
+            ctx.lineTo(p.x - 8, p.y + 10);
+            ctx.closePath();
+            ctx.fill();
+
+            // Right wing
+            ctx.beginPath();
+            ctx.moveTo(p.x + 8, p.y);
+            ctx.lineTo(p.x + 25, p.y - 10);
+            ctx.lineTo(p.x + 22, p.y + 5);
+            ctx.lineTo(p.x + 8, p.y + 10);
+            ctx.closePath();
+            ctx.fill();
+
+            // Engine glow (left)
+            ctx.fillStyle = '#00ffff';
+            ctx.beginPath();
+            ctx.arc(p.x - 18, p.y + 3, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Engine glow (right)
+            ctx.beginPath();
+            ctx.arc(p.x + 18, p.y + 3, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Accent lines
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(p.x - 5, p.y + 5);
+            ctx.lineTo(p.x, p.y + 10);
+            ctx.lineTo(p.x + 5, p.y + 5);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function shoot() {
+            const now = Date.now();
+            const fireRate = gameState.player.fireRate * (gameState.powers.rapid.active ? 0.3 : 1);
+
+            if (now - gameState.lastShot > fireRate) {
+                const p = gameState.player;
+                gameState.bullets.push({
+                    x: p.x,
+                    y: p.y - 20,
+                    width: 4,
+                    height: 15,
+                    speed: 10,
+                    damage: p.damage * gameState.upgrades.damage
+                });
+                gameState.lastShot = now;
+            }
+        }
+
+        function spawnEnemy() {
+            const isBoss = gameState.level % 10 === 0 && !gameState.bossLevel && gameState.enemies.length === 0;
+
+            if (isBoss) {
+                gameState.bossLevel = true;
+                showBossWarning();
+
+                gameState.enemies.push({
+                    x: canvas.width / 2,
+                    y: 50,
+                    width: 80,
+                    height: 80,
+                    speed: 2,
+                    hp: 200 + (gameState.level * 20),
+                    maxHp: 200 + (gameState.level * 20),
+                    damage: 20,
+                    isBoss: true,
+                    pattern: 0
+                });
+            } else if (!gameState.bossLevel) {
+                gameState.enemies.push({
+                    x: Math.random() * (canvas.width - 40) + 20,
+                    y: -30,
+                    width: 30,
+                    height: 30,
+                    speed: 2 + gameState.level * 0.1,
+                    hp: 20 + (gameState.level * 3),
+                    maxHp: 20 + (gameState.level * 3),
+                    damage: 10,
+                    isBoss: false
+                });
+            }
+        }
+
+        function showBossWarning() {
+            const warning = document.createElement('div');
+            warning.className = 'boss-warning';
+            warning.innerHTML = '⚠️ BOSS INCOMING ⚠️<br>LEVEL ' + gameState.level;
+            document.getElementById('gameContainer').appendChild(warning);
+
+            setTimeout(() => warning.remove(), 3000);
+        }
+
+        function activatePower(powerType) {
+            if (!gameState.playing || gameState.paused) return;
+
+            const power = gameState.powers[powerType];
+            if (power.cooldown > 0) return;
+
+            switch (powerType) {
+                case 'shield':
+                    power.active = true;
+                    power.cooldown = power.maxCooldown / gameState.upgrades.shield;
+                    setTimeout(() => power.active = false, power.duration * gameState.upgrades.shield);
+                    break;
+
+                case 'rapid':
+                    power.active = true;
+                    power.cooldown = power.maxCooldown / gameState.upgrades.rapid;
+                    setTimeout(() => power.active = false, power.duration * gameState.upgrades.rapid);
+                    break;
+
+                case 'nuke':
+                    const radius = 200 + (gameState.upgrades.nuke * 50);
+                    gameState.enemies.forEach(e => {
+                        const dist = Math.hypot(e.x - gameState.player.x, e.y - gameState.player.y);
+                        if (dist < radius) {
+                            e.hp -= 100 * gameState.upgrades.nuke;
+                        }
+                    });
+                    createParticles(gameState.player.x, gameState.player.y, 50, '#ff0');
+                    power.cooldown = power.maxCooldown / gameState.upgrades.nuke;
+                    break;
+
+                case 'laser':
+                    power.active = true;
+                    power.cooldown = power.maxCooldown / gameState.upgrades.laser;
+                    setTimeout(() => power.active = false, power.duration * gameState.upgrades.laser);
+                    break;
+            }
+        }
+
+        function gameLoop() {
+            if (!gameState.playing || gameState.paused) return;
+
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            if (gameState.keys['ArrowLeft'] && gameState.player.x > 20) {
+                gameState.player.x -= gameState.player.speed;
+            }
+            if (gameState.keys['ArrowRight'] && gameState.player.x < canvas.width - 20) {
+                gameState.player.x += gameState.player.speed;
+            }
+            if (gameState.keys['ArrowUp'] && gameState.player.y > 20) {
+                gameState.player.y -= gameState.player.speed;
+            }
+            if (gameState.keys['ArrowDown'] && gameState.player.y < canvas.height - 20) {
+                gameState.player.y += gameState.player.speed;
+            }
+            if (gameState.keys[' ']) {
+                shoot();
+            }
+
+            gameState.bullets = gameState.bullets.filter(b => {
+                b.y -= b.speed;
+
+                // Upgraded bullet design - energy bolts
+                ctx.save();
+                ctx.shadowColor = '#0ff';
+                ctx.shadowBlur = 15;
+
+                // Outer glow
+                ctx.fillStyle = '#00ffff';
+                ctx.beginPath();
+                ctx.ellipse(b.x, b.y, b.width, b.height * 1.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Inner core
+                ctx.fillStyle = '#fff';
+                ctx.beginPath();
+                ctx.ellipse(b.x, b.y, b.width * 0.5, b.height, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+
+                return b.y > 0;
+            });
+
+            if (gameState.powers.laser.active) {
+                ctx.strokeStyle = '#f0f';
+                ctx.lineWidth = 5 + gameState.upgrades.laser * 2;
+                ctx.shadowColor = '#f0f';
+                ctx.shadowBlur = 20;
+                ctx.beginPath();
+                ctx.moveTo(gameState.player.x, gameState.player.y);
+                ctx.lineTo(gameState.player.x, 0);
+                ctx.stroke();
+
+                gameState.enemies.forEach(e => {
+                    if (Math.abs(e.x - gameState.player.x) < 30) {
+                        e.hp -= 2 * gameState.upgrades.laser;
+                    }
+                });
+            }
+
+            gameState.enemies = gameState.enemies.filter(e => {
+                if (e.isBoss) {
+                    e.pattern += 0.05;
+                    e.x = canvas.width / 2 + Math.sin(e.pattern) * 200;
+                } else {
+                    e.y += e.speed;
+                }
+
+                // Draw enemy ship
+                ctx.save();
+
+                if (e.isBoss) {
+                    // Red boss ship - large and intimidating
+                    ctx.shadowColor = '#f00';
+                    ctx.shadowBlur = 30;
+
+                    // Main hull
+                    ctx.fillStyle = '#cc0000';
+                    ctx.beginPath();
+                    ctx.moveTo(e.x, e.y + 35);
+                    ctx.lineTo(e.x - 30, e.y - 20);
+                    ctx.lineTo(e.x, e.y - 35);
+                    ctx.lineTo(e.x + 30, e.y - 20);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Center core
+                    ctx.fillStyle = '#ff0000';
+                    ctx.beginPath();
+                    ctx.arc(e.x, e.y, 15, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Side pods (left)
+                    ctx.fillStyle = '#990000';
+                    ctx.fillRect(e.x - 35, e.y - 10, 10, 30);
+                    ctx.fillRect(e.x + 25, e.y - 10, 10, 30);
+
+                    // Engine exhausts
+                    ctx.fillStyle = '#ff6600';
+                    ctx.beginPath();
+                    ctx.arc(e.x - 30, e.y + 22, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(e.x + 30, e.y + 22, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(e.x, e.y + 30, 5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Weapon arrays
+                    ctx.fillStyle = '#ffff00';
+                    ctx.fillRect(e.x - 38, e.y - 15, 3, 8);
+                    ctx.fillRect(e.x + 35, e.y - 15, 3, 8);
+
+                } else {
+                    // Blue/cyan enemy ships - sleek fighters
+                    ctx.shadowColor = '#0ff';
+                    ctx.shadowBlur = 15;
+
+                    // Main body
+                    ctx.fillStyle = '#0066cc';
+                    ctx.beginPath();
+                    ctx.moveTo(e.x, e.y + 12);
+                    ctx.lineTo(e.x - 10, e.y - 8);
+                    ctx.lineTo(e.x, e.y - 12);
+                    ctx.lineTo(e.x + 10, e.y - 8);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Cockpit
+                    ctx.fillStyle = '#00ccff';
+                    ctx.beginPath();
+                    ctx.arc(e.x, e.y - 3, 4, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Wings
+                    ctx.fillStyle = '#004499';
+                    ctx.beginPath();
+                    ctx.moveTo(e.x - 10, e.y);
+                    ctx.lineTo(e.x - 15, e.y - 5);
+                    ctx.lineTo(e.x - 13, e.y + 8);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.moveTo(e.x + 10, e.y);
+                    ctx.lineTo(e.x + 15, e.y - 5);
+                    ctx.lineTo(e.x + 13, e.y + 8);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Engines
+                    ctx.fillStyle = '#00ffff';
+                    ctx.beginPath();
+                    ctx.arc(e.x - 8, e.y + 10, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(e.x + 8, e.y + 10, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.restore();
+
+                // HP bar for boss
+                if (e.isBoss) {
+                    const hpPercent = e.hp / e.maxHp;
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+                    ctx.fillRect(e.x - 40, e.y - 55, 80, 8);
+                    ctx.fillStyle = '#f00';
+                    ctx.fillRect(e.x - 40, e.y - 55, 80 * hpPercent, 8);
+                    ctx.strokeStyle = '#fff';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(e.x - 40, e.y - 55, 80, 8);
+
+                    // Boss name
+                    ctx.fillStyle = '#f00';
+                    ctx.font = '12px Courier New';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('BOSS LVL ' + gameState.level, e.x, e.y - 62);
+                }
+
+                gameState.bullets = gameState.bullets.filter(b => {
+                    if (Math.abs(b.x - e.x) < e.width / 2 && Math.abs(b.y - e.y) < e.height / 2) {
+                        e.hp -= b.damage;
+                        createParticles(e.x, e.y, 5, '#ff0');
+                        return false;
+                    }
+                    return true;
+                });
+
+                if (!gameState.powers.shield.active) {
+                    const dist = Math.hypot(e.x - gameState.player.x, e.y - gameState.player.y);
+                    if (dist < 30) {
+                        gameState.player.hp -= e.damage;
+                        createParticles(gameState.player.x, gameState.player.y, 10, '#f00');
+                        e.hp = 0;
+                    }
+                }
+
+                if (e.hp <= 0) {
+                    gameState.score += e.isBoss ? 1000 : 100;
+                    gameState.money += e.isBoss ? 500 : 50;
+                    createParticles(e.x, e.y, 20, e.isBoss ? '#f00' : '#ff0');
+
+                    if (e.isBoss) {
+                        gameState.bossLevel = false;
+                        gameState.level++;
+                    }
+
+                    return false;
+                }
+
+                return e.y < canvas.height + 50;
+            });
+
+            if (!gameState.bossLevel && Math.random() < 0.02 + gameState.level * 0.002) {
+                spawnEnemy();
+            }
+
+            gameState.particles = gameState.particles.filter(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= 0.02;
+
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.fillRect(p.x, p.y, 3, 3);
+                ctx.globalAlpha = 1;
+
+                return p.life > 0;
+            });
+
+            drawPlayer();
+
+            if (!gameState.bossLevel && gameState.enemies.length === 0 && gameState.level % 10 !== 0) {
+                gameState.level++;
+            }
+
+            Object.values(gameState.powers).forEach(p => {
+                if (p.cooldown > 0) p.cooldown -= 16;
+            });
+
+            updateHUD();
+            updatePowerButtons();
+
+            if (gameState.player.hp <= 0) {
+                endGame();
+            }
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        function updateHUD() {
+            document.getElementById('levelDisplay').textContent = gameState.level;
+            document.getElementById('scoreDisplay').textContent = gameState.score;
+            document.getElementById('moneyDisplay').textContent = gameState.money;
+            document.getElementById('hpDisplay').textContent = Math.max(0, Math.floor(gameState.player.hp));
+        }
+
+        function updatePowerButtons() {
+            document.querySelectorAll('.power-btn').forEach(btn => {
+                const power = btn.dataset.power;
+                const key = btn.dataset.key;
+                const powerState = gameState.powers[power];
+
+                if (powerState.cooldown > 0) {
+                    btn.disabled = true;
+                    btn.classList.add('cooldown');
+                    btn.textContent = `${power.toUpperCase()} (${Math.ceil(powerState.cooldown / 1000)}s)`;
+                } else {
+                    btn.disabled = false;
+                    btn.classList.remove('cooldown');
+                    btn.textContent = `${power.toUpperCase()} (${key})`;
+                }
+            });
+        }
+
+        function startGame() {
+            gameState.playing = true;
+            gameState.paused = false;
+            gameState.level = 1;
+            gameState.score = 0;
+            gameState.bossLevel = false;
+            gameState.player.x = canvas.width / 2;
+            gameState.player.y = canvas.height - 100;
+            gameState.player.hp = 100 + (gameState.upgrades.health * 20);
+            gameState.player.maxHp = 100 + (gameState.upgrades.health * 20);
+            gameState.player.damage = 10;
+            gameState.player.fireRate = Math.max(50, 300 / gameState.upgrades.fireRate);
+            gameState.bullets = [];
+            gameState.enemies = [];
+            gameState.particles = [];
+
+            document.getElementById('mainMenu').classList.add('hidden');
+            document.getElementById('gameOverMenu').classList.add('hidden');
+            document.getElementById('hud').classList.remove('hidden');
+            document.getElementById('pauseBtn').classList.remove('hidden');
+            document.getElementById('powers').classList.remove('hidden');
+
+            gameLoop();
+        }
+
+        function endGame() {
+            gameState.playing = false;
+            document.getElementById('finalScore').textContent = gameState.score;
+            document.getElementById('finalLevel').textContent = gameState.level;
+            document.getElementById('gameOverMenu').classList.remove('hidden');
+            document.getElementById('hud').classList.add('hidden');
+            document.getElementById('pauseBtn').classList.add('hidden');
+            document.getElementById('powers').classList.add('hidden');
+
+            saveGameData();
+            saveToLeaderboard();
+        }
+
+        function renderShop() {
+            const container = document.getElementById('shopItems');
+            container.innerHTML = '';
+
+            shopItems.forEach(item => {
+                const level = gameState.upgrades[item.id];
+                const cost = item.cost * level;
+                const canBuy = gameState.money >= cost && level < item.maxLevel;
+
+                const div = document.createElement('div');
+                div.className = 'shop-item';
+                div.innerHTML = `
+                    <div>
+                        <div style="color: #0ff; font-weight: bold;">${item.name}</div>
+                        <div style="font-size: 12px; color: #0f0;">Level: ${level}/${item.maxLevel}</div>
+                        <div style="font-size: 12px; color: #ff0;">Cost: ${cost}</div>
+                    </div>
+                    <button ${!canBuy ? 'disabled' : ''} onclick="buyUpgrade('${item.id}', ${cost})">
+                        ${level >= item.maxLevel ? '✓ MAX' : '💰 BUY'}
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        window.buyUpgrade = function (id, cost) {
+            if (gameState.money >= cost && gameState.upgrades[id] < 10) {
+                gameState.money -= cost;
+                gameState.upgrades[id]++;
+                saveGameData();
+                renderShop();
+                updateHUD();
+            }
+        }
+
+        document.addEventListener('keydown', e => {
+            gameState.keys[e.key] = true;
+
+            if (gameState.playing && !gameState.paused) {
+                if (e.key === '1') activatePower('shield');
+                if (e.key === '2') activatePower('rapid');
+                if (e.key === '3') activatePower('nuke');
+                if (e.key === '4') activatePower('laser');
+            }
+        });
+
+        document.addEventListener('keyup', e => {
+            gameState.keys[e.key] = false;
+        });
+
+        document.querySelectorAll('.power-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                activatePower(btn.dataset.power);
+            });
+        });
+
+        document.getElementById('startBtn').addEventListener('click', startGame);
+
+        document.getElementById('shopBtn').addEventListener('click', () => {
+            document.getElementById('mainMenu').classList.add('hidden');
+            document.getElementById('shopMenu').classList.remove('hidden');
+            renderShop();
+        });
+
+        document.getElementById('leaderboardBtn').addEventListener('click', () => {
+            document.getElementById('mainMenu').classList.add('hidden');
+            document.getElementById('leaderboardMenu').classList.remove('hidden');
+            loadLeaderboard();
+        });
+
+        document.getElementById('backFromShop').addEventListener('click', () => {
+            document.getElementById('shopMenu').classList.add('hidden');
+            document.getElementById('mainMenu').classList.remove('hidden');
+        });
+
+        document.getElementById('backFromLeaderboard').addEventListener('click', () => {
+            document.getElementById('leaderboardMenu').classList.add('hidden');
+            document.getElementById('mainMenu').classList.remove('hidden');
+        });
+
+        document.getElementById('pauseBtn').addEventListener('click', () => {
+            if (gameState.playing) {
+                gameState.paused = true;
+                document.getElementById('pauseMenu').classList.remove('hidden');
+            }
+        });
+
+        document.getElementById('resumeBtn').addEventListener('click', () => {
+            gameState.paused = false;
+            document.getElementById('pauseMenu').classList.add('hidden');
+            gameLoop();
+        });
+
+        document.getElementById('mainMenuBtn').addEventListener('click', () => {
+            gameState.playing = false;
+            gameState.paused = false;
+            document.getElementById('pauseMenu').classList.add('hidden');
+            document.getElementById('mainMenu').classList.remove('hidden');
+            document.getElementById('hud').classList.add('hidden');
+            document.getElementById('pauseBtn').classList.add('hidden');
+            document.getElementById('powers').classList.add('hidden');
+        });
+
+        document.getElementById('restartBtn').addEventListener('click', () => {
+            startGame();
+        });
+
+        document.getElementById('menuBtn').addEventListener('click', () => {
+            document.getElementById('gameOverMenu').classList.add('hidden');
+            document.getElementById('mainMenu').classList.remove('hidden');
+        });
+        document.getElementById('NAVBtn').addEventListener('click', () => {
+            if (confirm('Are you sure you want to LEAVE THE GAME ?')) {
+                sessionStorage.clear();
+                redirectToSHIPC();
+            }
+        });
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('bypass_labs_session');
+                sessionStorage.clear();
+                redirectToLogin();
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+    </script>
+    <!-- Add this script section to your existing game.html, replacing the shop-related functions -->
+    <script>
+        // Add to existing game.html - UPDATE THESE FUNCTIONS:
+
+        async function saveGameData() {
+            const saveData = {
+                money: gameState.money,
+                upgrades: gameState.upgrades,
+                highScore: Math.max(gameState.score, 0),
+                maxLevel: Math.max(gameState.level, gameData.maxLevel || 1)
+            };
+
+            localStorage.setItem(`game_save_${currentUsername}`, JSON.stringify(saveData));
+
+            // Save to Supabase
+            try {
+                await sb.from('player_data').upsert({
+                    username: currentUsername,
+                    money: saveData.money,
+                    upgrades: saveData.upgrades,
+                    high_score: saveData.highScore,
+                    max_level: saveData.maxLevel,
+                    updated_at: new Date().toISOString()
+                }, { onConflict: 'username' });
+                console.log('Game saved to Supabase');
+            } catch (e) {
+                console.error('Supabase save error:', e);
+            }
+        }
+
+        async function loadGameData() {
+            // Try Supabase first
+            try {
+                const { data, error } = await sb
+                    .from('player_data')
+                    .select('*')
+                    .eq('username', currentUsername)
+                    .single();
+
+                if (data && !error) {
+                    gameState.money = data.money || 0;
+                    gameState.upgrades = data.upgrades || gameState.upgrades;
+                    gameData.highScore = data.high_score || 0;
+                    gameData.maxLevel = data.max_level || 1;
+                    updateHUD();
+                    console.log('Game loaded from Supabase');
+
+                    // Also save to localStorage as backup
+                    localStorage.setItem(`game_save_${currentUsername}`, JSON.stringify({
+                        money: data.money,
+                        upgrades: data.upgrades,
+                        highScore: data.high_score,
+                        maxLevel: data.max_level
+                    }));
+                    return;
+                }
+            } catch (e) {
+                console.log('Loading from localStorage');
+            }
+
+            // Fallback to localStorage
+            const localData = localStorage.getItem(`game_save_${currentUsername}`);
+            if (localData) {
+                try {
+                    const parsed = JSON.parse(localData);
+                    gameState.money = parsed.money || 0;
+                    gameState.upgrades = parsed.upgrades || gameState.upgrades;
+                    gameData.highScore = parsed.highScore || 0;
+                    gameData.maxLevel = parsed.maxLevel || 1;
+                    updateHUD();
+                } catch (e) {
+                    console.error('Error loading game data:', e);
+                }
+            }
+        }
+
+        function renderShop() {
+            const container = document.getElementById('shopItems');
+            container.innerHTML = '';
+
+            shopItems.forEach(item => {
+                const level = gameState.upgrades[item.id];
+                const cost = item.cost * level;
+                const downgradeValue = Math.floor(item.cost * (level - 1) * 0.5); // 50% refund
+                const canBuy = gameState.money >= cost && level < item.maxLevel;
+                const canDowngrade = level > 1;
+
+                const div = document.createElement('div');
+                div.className = 'shop-item';
+                div.innerHTML = `
+            <div>
+                <div style="color: #0ff; font-weight: bold;">${item.name}</div>
+                <div style="font-size: 12px; color: #0f0;">Level: ${level}/${item.maxLevel}</div>
+                <div style="font-size: 12px; color: #ff0;">Upgrade Cost: $${cost}</div>
+                ${canDowngrade ? `<div style="font-size: 11px; color: #f80;">Downgrade Refund: $${downgradeValue}</div>` : ''}
+            </div>
+            <div style="display: flex; gap: 5px; flex-direction: column;">
+                <button ${!canBuy ? 'disabled' : ''} onclick="buyUpgrade('${item.id}', ${cost})" style="padding: 8px 15px; font-size: 14px;">
+                    ${level >= item.maxLevel ? '✓ MAX' : '⬆ UPGRADE'}
+                </button>
+                ${canDowngrade ? `
+                    <button onclick="downgradeUpgrade('${item.id}', ${downgradeValue})" style="padding: 8px 15px; font-size: 14px; background: rgba(100, 50, 0, 0.5); border-color: #f80; color: #f80;">
+                        ⬇ DOWNGRADE
+                    </button>
+                ` : ''}
+            </div>
+        `;
+                container.appendChild(div);
+            });
+        }
+
+        window.buyUpgrade = function (id, cost) {
+            if (gameState.money >= cost && gameState.upgrades[id] < 10) {
+                gameState.money -= cost;
+                gameState.upgrades[id]++;
+                saveGameData();
+                renderShop();
+                updateHUD();
+                showNotification(`✓ Upgraded ${shopItems.find(i => i.id === id).name}!`);
+            }
+        }
+
+        window.downgradeUpgrade = function (id, refund) {
+            if (gameState.upgrades[id] <= 1) return;
+
+            if (confirm(`Downgrade ${shopItems.find(i => i.id === id).name}? You'll get $${refund} back.`)) {
+                gameState.money += refund;
+                gameState.upgrades[id]--;
+                saveGameData();
+                renderShop();
+                updateHUD();
+                showNotification(`Downgraded! Refunded $${refund}`);
+            }
+        }
+
+        function showNotification(message) {
+            // Create notification element if it doesn't exist
+            let notif = document.getElementById('gameNotification');
+            if (!notif) {
+                notif = document.createElement('div');
+                notif.id = 'gameNotification';
+                notif.style.cssText = 'position: fixed; top: 80px; left: 50%; transform: translateX(-50%); background: rgba(0,100,0,0.95); border: 2px solid #0f0; padding: 15px 30px; box-shadow: 0 0 20px #0f0; z-index: 1000; display: none; font-family: "Courier New", monospace; color: #0f0;';
+                document.body.appendChild(notif);
+            }
+
+            notif.textContent = message;
+            notif.style.display = 'block';
+
+            setTimeout(() => {
+                notif.style.display = 'none';
+            }, 2000);
+        }
+
+        // UPDATE endGame function to track max level:
+        function endGame() {
+            gameState.playing = false;
+
+            // Update max level reached
+            if (!gameData.maxLevel) gameData.maxLevel = 1;
+            gameData.maxLevel = Math.max(gameData.maxLevel, gameState.level);
+
+            document.getElementById('finalScore').textContent = gameState.score;
+            document.getElementById('finalLevel').textContent = gameState.level;
+            document.getElementById('gameOverMenu').classList.remove('hidden');
+            document.getElementById('hud').classList.add('hidden');
+            document.getElementById('pauseBtn').classList.add('hidden');
+            document.getElementById('powers').classList.add('hidden');
+
+            saveGameData();
+            saveToLeaderboard();
+        }
+
+        // LOAD CUSTOMIZATION AND APPLY BONUSES
+        async function loadCustomization() {
+            const customData = localStorage.getItem(`ship_custom_${currentUsername}`);
+            if (customData) {
+                try {
+                    const custom = JSON.parse(customData);
+                    const equipped = custom.equipped;
+
+                    if (equipped && custom.stats) {
+                        // Apply stat bonuses
+                        const stats = custom.stats.stats;
+                        if (stats) {
+                            gameState.player.damage += stats.damage * 2;
+                            gameState.player.speed += stats.speed * 0.5;
+                            gameState.player.maxHp += stats.health * 20;
+                            gameState.player.hp = gameState.player.maxHp;
+                        }
+
+                        // Apply power bonuses
+                        if (custom.stats.powerBonus) {
+                            const bonus = custom.stats.powerBonus;
+                            if (gameState.upgrades[bonus.type]) {
+                                gameState.upgrades[bonus.type] = Math.min(
+                                    gameState.upgrades[bonus.type] + Math.floor(bonus.bonus * 10),
+                                    10
+                                );
+                            }
+                        }
+                    }
+                } catch (e) {
+                    console.error('Error loading customization:', e);
+                }
+            }
+        }
+
+        // UPDATE startGame to apply customization bonuses:
+        function startGame() {
+            gameState.playing = true;
+            gameState.paused = false;
+            gameState.level = 1;
+            gameState.score = 0;
+            gameState.bossLevel = false;
+            gameState.player.x = canvas.width / 2;
+            gameState.player.y = canvas.height - 100;
+            gameState.player.hp = 100 + (gameState.upgrades.health * 20);
+            gameState.player.maxHp = 100 + (gameState.upgrades.health * 20);
+            gameState.player.damage = 10;
+            gameState.player.speed = 5;
+            gameState.player.fireRate = Math.max(50, 300 / gameState.upgrades.fireRate);
+            gameState.bullets = [];
+            gameState.enemies = [];
+            gameState.particles = [];
+
+            // Apply customization bonuses
+            loadCustomization();
+
+            document.getElementById('mainMenu').classList.add('hidden');
+            document.getElementById('gameOverMenu').classList.add('hidden');
+            document.getElementById('hud').classList.remove('hidden');
+            document.getElementById('pauseBtn').classList.remove('hidden');
+            document.getElementById('powers').classList.remove('hidden');
+
+            gameLoop();
+        }
+        // ============================================
+        // ADD THIS TO YOUR EXISTING game.html
+        // Replace the existing functions with these enhanced versions
+        // ============================================
+
+        // ENHANCED: Load game data from Supabase + localStorage
+        async function loadGameData() {
+            try {
+                // Try Supabase first
+                const { data, error } = await sb
+                    .from('player_data')
+                    .select('*')
+                    .eq('username', currentUsername)
+                    .single();
+
+                if (data && !error) {
+                    gameState.money = data.money || 0;
+                    gameState.upgrades = data.upgrades || gameState.upgrades;
+                    gameData.highScore = data.high_score || 0;
+                    gameData.maxLevel = data.max_level || 1;
+                    gameData.ownedDesigns = data.owned_designs || ['default'];
+                    gameData.ownedWraps = data.owned_wraps || ['none'];
+                    gameData.equippedDesign = data.equipped_design || 'default';
+                    gameData.equippedWrap = data.equipped_wrap || 'none';
+
+                    updateHUD();
+                    console.log('Game loaded from Supabase');
+
+                    // Backup to localStorage
+                    localStorage.setItem(`game_save_${currentUsername}`, JSON.stringify({
+                        money: data.money,
+                        upgrades: data.upgrades,
+                        highScore: data.high_score,
+                        maxLevel: data.max_level,
+                        ownedDesigns: data.owned_designs,
+                        ownedWraps: data.owned_wraps,
+                        equippedDesign: data.equipped_design,
+                        equippedWrap: data.equipped_wrap
+                    }));
+
+                    return;
+                }
+            } catch (e) {
+                console.log('Supabase error, loading from localStorage:', e);
+            }
+
+            // Fallback to localStorage
+            const localData = localStorage.getItem(`game_save_${currentUsername}`);
+            if (localData) {
+                try {
+                    const parsed = JSON.parse(localData);
+                    gameState.money = parsed.money || 0;
+                    gameState.upgrades = parsed.upgrades || gameState.upgrades;
+                    gameData.highScore = parsed.highScore || 0;
+                    gameData.maxLevel = parsed.maxLevel || 1;
+                    gameData.ownedDesigns = parsed.ownedDesigns || ['default'];
+                    gameData.ownedWraps = parsed.ownedWraps || ['none'];
+                    gameData.equippedDesign = parsed.equippedDesign || 'default';
+                    gameData.equippedWrap = parsed.equippedWrap || 'none';
+                    updateHUD();
+                } catch (e) {
+                    console.error('Error loading game data:', e);
+                }
+            }
+        }
+
+        // ENHANCED: Save game data to both Supabase and localStorage
+        async function saveGameData() {
+            const saveData = {
+                username: currentUsername,
+                money: gameState.money,
+                upgrades: gameState.upgrades,
+                high_score: Math.max(gameState.score, gameData.highScore || 0),
+                max_level: Math.max(gameState.level, gameData.maxLevel || 1),
+                owned_designs: gameData.ownedDesigns || ['default'],
+                owned_wraps: gameData.ownedWraps || ['none'],
+                equipped_design: gameData.equippedDesign || 'default',
+                equipped_wrap: gameData.equippedWrap || 'none',
+                updated_at: new Date().toISOString()
+            };
+
+            // Save to Supabase
+            try {
+                await sb.from('player_data').upsert(saveData, { onConflict: 'username' });
+                console.log('Game saved to Supabase');
+            } catch (e) {
+                console.error('Supabase save error:', e);
+            }
+
+            // Always save to localStorage as backup
+            localStorage.setItem(`game_save_${currentUsername}`, JSON.stringify({
+                money: saveData.money,
+                upgrades: saveData.upgrades,
+                highScore: saveData.high_score,
+                maxLevel: saveData.max_level,
+                ownedDesigns: saveData.owned_designs,
+                ownedWraps: saveData.owned_wraps,
+                equippedDesign: saveData.equipped_design,
+                equippedWrap: saveData.equipped_wrap
+            }));
+        }
+
+        // ENHANCED: Save to leaderboard (Supabase + localStorage)
+        async function saveToLeaderboard() {
+            const leaderboardData = {
+                username: currentUsername,
+                score: gameState.score,
+                level: gameState.level
+            };
+
+            // Save to Supabase
+            try {
+                await sb.from('leaderboard').upsert(leaderboardData, {
+                    onConflict: 'username',
+                    ignoreDuplicates: false
+                });
+                console.log('Leaderboard updated in Supabase');
+            } catch (e) {
+                console.error('Supabase leaderboard error:', e);
+            }
+
+            // Save to localStorage as backup
+            let leaderboard = JSON.parse(localStorage.getItem('space_shooter_leaderboard') || '[]');
+            const existing = leaderboard.findIndex(e => e.username === currentUsername);
+            if (existing >= 0) {
+                if (gameState.score > leaderboard[existing].score) {
+                    leaderboard[existing] = leaderboardData;
+                }
+            } else {
+                leaderboard.push(leaderboardData);
+            }
+            leaderboard.sort((a, b) => b.score - a.score);
+            leaderboard = leaderboard.slice(0, 10);
+            localStorage.setItem('space_shooter_leaderboard', JSON.stringify(leaderboard));
+        }
+
+        // ENHANCED: Load leaderboard from Supabase
+        async function loadLeaderboard() {
+            const list = document.getElementById('leaderboardList');
+
+            try {
+                // Try Supabase first
+                const { data, error } = await sb
+                    .from('leaderboard')
+                    .select('*')
+                    .order('score', { ascending: false })
+                    .limit(10);
+
+                if (data && !error && data.length > 0) {
+                    list.innerHTML = '';
+                    data.forEach((entry, i) => {
+                        const div = document.createElement('div');
+                        div.className = 'leaderboard-entry';
+                        const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '';
+                        div.innerHTML = `
+                    <span>${medal} #${i + 1} @${entry.username}</span>
+                    <span>LVL ${entry.level} | ${entry.score} PTS</span>
+                `;
+                        list.appendChild(div);
+                    });
+                    return;
+                }
+            } catch (e) {
+                console.log('Supabase leaderboard error, using localStorage:', e);
+            }
+
+            // Fallback to localStorage
+            const localLeaderboard = JSON.parse(localStorage.getItem('space_shooter_leaderboard') || '[]');
+            if (localLeaderboard.length > 0) {
+                list.innerHTML = '';
+                localLeaderboard.forEach((entry, i) => {
+                    const div = document.createElement('div');
+                    div.className = 'leaderboard-entry';
+                    const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '';
+                    div.innerHTML = `
+                <span>${medal} #${i + 1} @${entry.username}</span>
+                <span>LVL ${entry.level} | ${entry.score} PTS</span>
+            `;
+                    list.appendChild(div);
+                });
+            } else {
+                list.innerHTML = '<div style="padding: 20px; color: #666;">NO RECORDS YET<br>Be the first!</div>';
+            }
+        }
+
+        // ENHANCED: Shop with downgrade/refund system
+        function renderShop() {
+            const container = document.getElementById('shopItems');
+            container.innerHTML = '';
+
+            shopItems.forEach(item => {
+                const level = gameState.upgrades[item.id];
+                const upgradeCost = item.cost * level;
+                const downgradeCost = Math.floor(item.cost * (level - 1) * 0.5); // 50% refund
+                const canBuy = gameState.money >= upgradeCost && level < item.maxLevel;
+                const canDowngrade = level > 1;
+
+                const div = document.createElement('div');
+                div.className = 'shop-item';
+                div.innerHTML = `
+            <div>
+                <div style="color: #0ff; font-weight: bold;">${item.name}</div>
+                <div style="font-size: 12px; color: #0f0;">Level: ${level}/${item.maxLevel}</div>
+                <div style="font-size: 12px; color: #ff0;">Upgrade: $${upgradeCost}</div>
+                ${canDowngrade ? `<div style="font-size: 11px; color: #f80;">Refund: $${downgradeCost}</div>` : ''}
+            </div>
+            <div style="display: flex; gap: 5px; flex-direction: column;">
+                <button ${!canBuy ? 'disabled' : ''} onclick="buyUpgrade('${item.id}', ${upgradeCost})" style="padding: 8px 15px; font-size: 14px;">
+                    ${level >= item.maxLevel ? '✓ MAX' : '⬆ UPGRADE'}
+                </button>
+                ${canDowngrade ? `
+                    <button onclick="downgradeUpgrade('${item.id}', ${downgradeCost})" 
+                        style="padding: 8px 15px; font-size: 14px; background: rgba(100, 50, 0, 0.5); border-color: #f80; color: #f80; text-shadow: 0 0 5px #f80;">
+                        ⬇ DOWNGRADE
+                    </button>
+                ` : ''}
+            </div>
+        `;
+                container.appendChild(div);
+            });
+        }
+
+        // NEW: Buy upgrade function
+        window.buyUpgrade = async function (id, cost) {
+            if (gameState.money >= cost && gameState.upgrades[id] < 10) {
+                gameState.money -= cost;
+                gameState.upgrades[id]++;
+                await saveGameData();
+                renderShop();
+                updateHUD();
+                showNotification(`✓ Upgraded ${shopItems.find(i => i.id === id).name}!`);
+            }
+        }
+
+        // NEW: Downgrade upgrade with refund
+        window.downgradeUpgrade = async function (id, refund) {
+            if (gameState.upgrades[id] <= 1) return;
+
+            if (confirm(`Downgrade ${shopItems.find(i => i.id === id).name}?\nYou'll get $${refund} back (NO cost to downgrade).`)) {
+                gameState.money += refund;
+                gameState.upgrades[id]--;
+                await saveGameData();
+                renderShop();
+                updateHUD();
+                showNotification(`Downgraded! Refunded $${refund}`);
+            }
+        }
+
+        // NEW: Show notification helper
+        function showNotification(message, isError = false) {
+            let notif = document.getElementById('gameNotification');
+            if (!notif) {
+                notif = document.createElement('div');
+                notif.id = 'gameNotification';
+                notif.style.cssText = `
+            position: fixed; 
+            top: 80px; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            background: ${isError ? 'rgba(100,0,0,0.95)' : 'rgba(0,100,0,0.95)'}; 
+            border: 2px solid ${isError ? '#f00' : '#0f0'}; 
+            padding: 15px 30px; 
+            box-shadow: 0 0 20px ${isError ? '#f00' : '#0f0'}; 
+            z-index: 1000; 
+            display: none; 
+            font-family: "Courier New", monospace; 
+            color: ${isError ? '#f00' : '#0f0'};
+        `;
+                document.body.appendChild(notif);
+            }
+
+            notif.textContent = message;
+            notif.style.display = 'block';
+
+            setTimeout(() => {
+                notif.style.display = 'none';
+            }, 2000);
+        }
+
+        // ENHANCED: Load and apply customization bonuses
+        async function loadCustomization() {
+            try {
+                // Try Supabase first
+                const { data, error } = await sb
+                    .from('player_data')
+                    .select('equipped_design, equipped_wrap, owned_designs, owned_wraps')
+                    .eq('username', currentUsername)
+                    .single();
+
+                if (data && !error) {
+                    const equippedDesign = data.equipped_design || 'default';
+                    const equippedWrap = data.equipped_wrap || 'none';
+
+                    // Apply design bonuses (these need to be defined in your game)
+                    const designBonuses = {
+                        'default': { damage: 0, speed: 0, health: 0 },
+                        'interceptor': { damage: 0, speed: 2, health: -1 },
+                        'tank': { damage: 1, speed: -1, health: 3 },
+                        'striker': { damage: 3, speed: 1, health: -2 },
+                        'balanced': { damage: 1, speed: 1, health: 1 }
+                    };
+
+                    const wrapBonuses = {
+                        'none': null,
+                        'flames': { type: 'rapid', bonus: 0.1 },
+                        'electric': { type: 'laser', bonus: 0.15 },
+                        'stealth': { type: 'shield', bonus: 0.2 },
+                        'neon': { type: 'nuke', bonus: 0.25 }
+                    };
+
+                    const design = designBonuses[equippedDesign];
+                    if (design) {
+                        gameState.player.damage += design.damage * 2;
+                        gameState.player.speed += design.speed * 0.5;
+                        gameState.player.maxHp += design.health * 20;
+                        gameState.player.hp = gameState.player.maxHp;
+                    }
+
+                    const wrap = wrapBonuses[equippedWrap];
+                    if (wrap && gameState.upgrades[wrap.type]) {
+                        gameState.upgrades[wrap.type] = Math.min(
+                            gameState.upgrades[wrap.type] + Math.floor(wrap.bonus * 10),
+                            10
+                        );
+                    }
+
+                    console.log('Customization bonuses applied');
+                }
+            } catch (e) {
+                console.error('Error loading customization:', e);
+            }
+        }
+
+        // ENHANCED: Start game with customization
+        function startGame() {
+            gameState.playing = true;
+            gameState.paused = false;
+            gameState.level = 1;
+            gameState.score = 0;
+            gameState.bossLevel = false;
+            gameState.player.x = canvas.width / 2;
+            gameState.player.y = canvas.height - 100;
+            gameState.player.hp = 100 + (gameState.upgrades.health * 20);
+            gameState.player.maxHp = 100 + (gameState.upgrades.health * 20);
+            gameState.player.damage = 10;
+            gameState.player.speed = 5;
+            gameState.player.fireRate = Math.max(50, 300 / gameState.upgrades.fireRate);
+            gameState.bullets = [];
+            gameState.enemies = [];
+            gameState.particles = [];
+
+            // Apply customization bonuses
+            loadCustomization();
+
+            document.getElementById('mainMenu').classList.add('hidden');
+            document.getElementById('gameOverMenu').classList.add('hidden');
+            document.getElementById('hud').classList.remove('hidden');
+            document.getElementById('pauseBtn').classList.remove('hidden');
+            document.getElementById('powers').classList.remove('hidden');
+
+            gameLoop();
+        }
+
+        // ENHANCED: End game with max level tracking
+        function endGame() {
+            gameState.playing = false;
+
+            // Track max level reached
+            if (!gameData.maxLevel) gameData.maxLevel = 1;
+            gameData.maxLevel = Math.max(gameData.maxLevel, gameState.level);
+            gameData.highScore = Math.max(gameData.highScore || 0, gameState.score);
+
+            document.getElementById('finalScore').textContent = gameState.score;
+            document.getElementById('finalLevel').textContent = gameState.level;
+            document.getElementById('gameOverMenu').classList.remove('hidden');
+            document.getElementById('hud').classList.add('hidden');
+            document.getElementById('pauseBtn').classList.add('hidden');
+            document.getElementById('powers').classList.add('hidden');
+
+            saveGameData();
+            saveToLeaderboard();
+        }
+
+        // ============================================
+        // INSTRUCTIONS TO INTEGRATE:
+        // ============================================
+        // 1. Add gameData object to store persistent data:
+        //    let gameData = { money: 0, upgrades: {}, highScore: 0, maxLevel: 1, ownedDesigns: ['default'], ownedWraps: ['none'], equippedDesign: 'default', equippedWrap: 'none' };
+        //
+        // 2. Replace these functions in game.html:
+        //    - loadGameData()
+        //    - saveGameData()
+        //    - saveToLeaderboard()
+        //    - loadLeaderboard()
+        //    - renderShop()
+        //    - startGame()
+        //    - endGame()
+        //
+        // 3. Add these NEW functions:
+        //    - buyUpgrade()
+        //    - downgradeUpgrade()
+        //    - showNotification()
+        //    - loadCustomization()
+        //
+        // 4. Make sure Supabase tables are created using the SQL schema provided
+    </script>
+
+    <!-- 
+INSTRUCTIONS TO INTEGRATE:
+1. Replace the saveGameData, loadGameData, renderShop, buyUpgrade functions in your game.html
+2. Add the downgradeUpgrade function
+3. Add the showNotification function
+4. Replace the endGame function to track maxLevel
+5. Add loadCustomization function
+6. Update startGame to call loadCustomization()
+
+This enables:
+- ✅ Saving to Supabase + localStorage
+- ✅ Selling/Downgrading upgrades (50% refund)
+- ✅ Tracking max level reached
+- ✅ Applying customization stat bonuses in game
+- ✅ Buy/Sell system in customization page
+- ✅ Equipment system (can only sell if not equipped)
+-->
+</body>
+
+</html>

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI HUMANIZERS · Bypass AI Detection</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing: border-box; }
+        body {
+            background: radial-gradient(circle at 20% 30%, #0a0f1a, #03060c);
+            color: #e0f2fe;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+        }
+        .navbar {
+            backdrop-filter: blur(16px);
+            background: rgba(10, 20, 30, 0.7);
+            border-bottom: 1px solid rgba(0, 255, 100, 0.3);
+            padding: 12px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top:0;
+            z-index: 100;
+        }
+        .logo {
+            font-weight: 800;
+            font-size: 1.4rem;
+            background: linear-gradient(135deg, #a5f0ff, #00ff88);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+        .nav-links { display: flex; gap: 20px; align-items: center; }
+        .nav-btn {
+            background: transparent;
+            border: 1px solid #2a4c3e;
+            color: #9effcf;
+            padding: 6px 16px;
+            border-radius: 40px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+        .nav-btn:hover { border-color: #00ff88; background: rgba(0,255,136,0.1); }
+        .container { max-width: 1300px; margin: 40px auto; padding: 0 24px; }
+        .stats-grid {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 40px;
+        }
+        .stat-card {
+            background: rgba(0, 20, 15, 0.6);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(0,255,136,0.3);
+            border-radius: 28px;
+            padding: 20px 28px;
+            flex: 1;
+            text-align: center;
+        }
+        .stat-value { font-size: 2.5rem; font-weight: 800; color: #00ffaa; }
+        .card-form, .filters-panel {
+            background: rgba(12, 20, 25, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0,255,136,0.2);
+            border-radius: 28px;
+            padding: 28px;
+            margin-bottom: 32px;
+        }
+        .input-group { margin-bottom: 20px; }
+        label { display: block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; color: #7effcf; }
+        input, select, textarea {
+            width: 100%;
+            background: #0a121c;
+            border: 1px solid #2a4c3e;
+            border-radius: 20px;
+            padding: 12px 18px;
+            color: #e0f2fe;
+            font-family: 'JetBrains Mono', monospace;
+            transition: 0.2s;
+        }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: #00ff88; box-shadow: 0 0 8px rgba(0,255,136,0.3); }
+        .btn {
+            background: linear-gradient(105deg, #00cc77, #009966);
+            border: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: #03060c;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn:hover { transform: scale(1.02); box-shadow: 0 4px 14px rgba(0,255,136,0.3); }
+        .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 10px; }
+        .chip {
+            background: rgba(0,255,136,0.1);
+            border: 1px solid #2a4c3e;
+            border-radius: 40px;
+            padding: 6px 18px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .chip.active, .chip:hover { background: #00ff88; color: #03060c; border-color: #00ff88; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 24px;
+            margin-top: 20px;
+        }
+        .card {
+            background: rgba(16, 24, 32, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(0,255,136,0.2);
+            border-radius: 32px;
+            padding: 20px;
+            transition: 0.2s;
+        }
+        .card:hover { transform: translateY(-4px); border-color: #00ff88; box-shadow: 0 12px 28px rgba(0,0,0,0.4); }
+        .card h3 { font-size: 1.3rem; margin-bottom: 8px; color: #ccfff0; }
+        .url-row { display: flex; align-items: center; background: #0a121c; border-radius: 60px; padding: 6px 12px; margin: 12px 0; gap: 6px; }
+        .url-text { flex:1; font-size:0.75rem; font-family: monospace; color: #8aaebf; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .icon-btn { background: none; border: none; cursor: pointer; font-size: 1rem; color: #00ff88; padding: 4px; border-radius: 40px; transition:0.2s; }
+        .icon-btn:hover { background: rgba(0,255,136,0.2); }
+        .actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 12px; }
+        .action-btn {
+            background: rgba(0,255,136,0.08);
+            border: 1px solid #2a4c3e;
+            border-radius: 40px;
+            padding: 6px 12px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+        }
+        .action-btn.liked, .action-btn.disliked { background: #00ff88; color: #03060c; border-color: #00ff88; }
+        .favorite-btn.active { background: #ffcc00; color: #03060c; border-color: #ffcc00; }
+        .comment-section { margin-top: 16px; border-top: 1px dashed #2a4c3e; padding-top: 12px; display: none; }
+        .comment-section.open { display: block; }
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #1e2a2a;
+            border-left: 4px solid #00ff88;
+            padding: 12px 20px;
+            border-radius: 40px;
+            z-index: 2000;
+            font-size: 0.85rem;
+            transition: 0.3s;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .toast.show { opacity: 1; pointer-events: none; }
+        @media (max-width:640px) { .grid { grid-template-columns: 1fr; } .stats-grid { flex-direction: column; } }
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <span class="logo">🤖 AI HUMANIZER VAULT</span>
+    <div class="nav-links">
+        <span id="userDisplay" style="font-size:0.8rem;"></span>
+        <a href="index.html" class="nav-btn">🏠 HOME</a>
+    </div>
+</div>
+<div class="container">
+    <div class="stats-grid">
+        <div class="stat-card"><div class="stat-value" id="totalCount">0</div><div>Total Tools</div></div>
+        <div class="stat-card"><div class="stat-value" id="myCount">0</div><div>My Submissions</div></div>
+        <div class="stat-card"><div class="stat-value" id="favCount">0</div><div>Favorites</div></div>
+    </div>
+
+    <div class="card-form">
+        <h2 style="margin-bottom:20px;">➕ Add Humanizer</h2>
+        <div class="input-group"><label>Name</label><input id="toolName" placeholder="e.g. Undetectable AI"></div>
+        <div class="input-group"><label>URL</label><input id="toolUrl" placeholder="https://..."></div>
+        <div class="input-group"><label>Category</label><select id="toolCategory"><option>Text Humanizer</option><option>Paraphraser</option><option>AI Bypasser</option><option>Essay Rewriter</option><option>Other</option></select></div>
+        <div class="input-group"><label>Description</label><textarea id="toolDesc" rows="2"></textarea></div>
+        <button class="btn" id="submitBtn">SUBMIT</button>
+        <div id="submitMsg" style="margin-top:12px; font-size:0.8rem;"></div>
+    </div>
+
+    <div class="filters-panel">
+        <div class="chips" id="categoryChips"></div>
+        <input type="text" id="searchInput" placeholder="🔍 Search by name or description..." style="margin-top:16px;">
+    </div>
+
+    <div id="toolsGrid" class="grid"><div style="text-align:center;">Loading...</div></div>
+</div>
+<div id="toast" class="toast">✨ Copied!</div>
+<script>
+    const SUPABASE_URL = 'https://xmfownefhcqwmsxyzhfb.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhtZm93bmVmaGNxd21zeHl6aGZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA4MzY1NTMsImV4cCI6MjA4NjQxMjU1M30.oL8By7ee4UFJVNgzHY2qpPSjiO0ncbSFYewj72xs1eI';
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const SESSION_KEY = 'bypass_labs_session';
+    let currentUser = null, isAdmin = false, allTools = [], favorites = [], currentShareId = null;
+
+    async function initAuth() {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (!raw) { location.href='index.html'; return false; }
+        try {
+            const s = JSON.parse(raw);
+            if(Date.now()-s.timestamp>86400000) throw new Error();
+            currentUser = s.username;
+            const {data:cfg} = await sb.from('system_config').select('value').eq('key','admins').maybeSingle();
+            isAdmin = cfg?.value?.includes(currentUser)||false;
+            document.getElementById('userDisplay').innerText = currentUser;
+            return true;
+        } catch(e){ location.href='index.html'; return false; }
+    }
+    function showToast(msg, isErr=false) {
+        const t = document.getElementById('toast');
+        t.innerText = msg;
+        t.style.borderLeftColor = isErr ? '#ff4444' : '#00ff88';
+        t.classList.add('show');
+        setTimeout(()=>t.classList.remove('show'), 2500);
+    }
+    async function loadTools() {
+        const {data} = await sb.from('ai_humanizers').select('*').order('created_at',{ascending:false});
+        allTools = data||[];
+        document.getElementById('totalCount').innerText = allTools.length;
+        document.getElementById('myCount').innerText = allTools.filter(t=>t.submitted_by===currentUser).length;
+        await loadFavorites();
+        renderTools();
+    }
+    async function loadFavorites() {
+        const {data} = await sb.from('favorites').select('item_id').eq('user',currentUser).eq('item_type','ai_humanizer');
+        favorites = data?.map(f=>f.item_id)||[];
+        document.getElementById('favCount').innerText = favorites.length;
+    }
+    async function submitTool() {
+        const name = document.getElementById('toolName').value.trim();
+        const url = document.getElementById('toolUrl').value.trim();
+        const category = document.getElementById('toolCategory').value;
+        const desc = document.getElementById('toolDesc').value.trim();
+        if(!name||!url) { showToast('Name and URL required', true); return; }
+        document.getElementById('submitBtn').disabled = true;
+        try {
+            await sb.from('ai_humanizers').insert([{ name, url, category, description:desc, submitted_by:currentUser, created_at:new Date(), likes:0, dislikes:0 }]);
+            showToast('✅ Added!');
+            document.getElementById('toolName').value=''; document.getElementById('toolUrl').value=''; document.getElementById('toolDesc').value='';
+            await loadTools();
+        } catch(e){ showToast(e.message, true); }
+        document.getElementById('submitBtn').disabled = false;
+    }
+    async function deleteTool(id) {
+        if(!confirm('Delete permanently?')) return;
+        await sb.from('ai_humanizers').delete().eq('id',id);
+        await loadTools();
+        showToast('Deleted');
+    }
+    async function toggleFavorite(id) {
+        const exists = favorites.includes(id);
+        if(exists) await sb.from('favorites').delete().eq('user',currentUser).eq('item_type','ai_humanizer').eq('item_id',id);
+        else await sb.from('favorites').insert({ user:currentUser, item_type:'ai_humanizer', item_id:id, created_at:new Date() });
+        await loadFavorites(); renderTools();
+    }
+    async function react(id, type) {
+        const tool = allTools.find(t=>t.id==id);
+        if(!tool) return;
+        let user_liked = tool.user_liked, user_disliked = tool.user_disliked;
+        let likes = tool.likes||0, dislikes = tool.dislikes||0;
+        if(type==='like') {
+            if(user_liked) { likes--; user_liked=false; }
+            else { likes++; user_liked=true; if(user_disliked) { dislikes--; user_disliked=false; } }
+        } else {
+            if(user_disliked) { dislikes--; user_disliked=false; }
+            else { dislikes++; user_disliked=true; if(user_liked) { likes--; user_liked=false; } }
+        }
+        await sb.from('ai_humanizers').update({ likes, dislikes }).eq('id',id);
+        await sb.from('reactions').upsert({ user:currentUser, item_type:'ai_humanizer', item_id:id, vote:user_liked?'like':user_disliked?'dislike':null }, { onConflict: 'user,item_type,item_id' });
+        await loadTools();
+    }
+    async function toggleComments(id) { const div = document.getElementById(`comments-${id}`); div.classList.toggle('open'); if(div.classList.contains('open')) loadComments(id); }
+    async function loadComments(id) {
+        const {data} = await sb.from('comments').select('*').eq('item_type','ai_humanizer').eq('item_id',id).order('created_at',{ascending:false});
+        const container = document.getElementById(`commentList-${id}`);
+        container.innerHTML = data?.map(c=>`<div><b>${escapeHtml(c.user)}:</b> ${escapeHtml(c.comment)}</div>`).join('') || '<i>No comments</i>';
+    }
+    async function addComment(id) {
+        const input = document.getElementById(`commentInput-${id}`);
+        if(!input.value.trim()) return;
+        await sb.from('comments').insert({ user:currentUser, item_type:'ai_humanizer', item_id:id, comment:input.value, created_at:new Date() });
+        input.value=''; loadComments(id);
+        showToast('Comment posted');
+    }
+    function copyUrl(url) { navigator.clipboard.writeText(url); showToast('URL copied!'); }
+    function openNewTab(url) { window.open(url, '_blank'); }
+    function openShareModal(id, name) { currentShareId = id; const to = prompt('Username to share with:'); if(to) sendShare(to); }
+    async function sendShare(to) {
+        const tool = allTools.find(t=>t.id==currentShareId);
+        const msg = `🤖 Shared AI Humanizer: ${tool.name}\n${tool.url}`;
+        await sb.from('messages').insert([{ sender:currentUser, receiver:to, content:msg, created_at:new Date() }]);
+        showToast(`Sent to ${to}`);
+    }
+    function renderTools() {
+        const search = document.getElementById('searchInput').value.toLowerCase();
+        const activeCat = document.querySelector('.chip.active')?.dataset.cat || 'all';
+        let filtered = allTools.filter(t => (activeCat==='all' || t.category===activeCat) && (t.name.toLowerCase().includes(search) || (t.description||'').toLowerCase().includes(search)));
+        const container = document.getElementById('toolsGrid');
+        if(!filtered.length) { container.innerHTML = '<div style="text-align:center;">✨ No humanizers found.</div>'; return; }
+        container.innerHTML = filtered.map(tool => `
+            <div class="card">
+                <h3>${escapeHtml(tool.name)}</h3>
+                <div class="url-row">
+                    <span class="url-text">${escapeHtml(tool.url)}</span>
+                    <button class="icon-btn" onclick="copyUrl('${escapeHtml(tool.url)}')" title="Copy URL">📋</button>
+                    <button class="icon-btn" onclick="openNewTab('${escapeHtml(tool.url)}')" title="Open in new tab">🔗</button>
+                </div>
+                <div style="font-size:0.7rem;">🏷️ ${escapeHtml(tool.category)}</div>
+                <div style="margin:8px 0;">${escapeHtml(tool.description||'')}</div>
+                <div style="font-size:0.7rem;">👤 ${escapeHtml(tool.submitted_by)}</div>
+                <div class="actions">
+                    <button class="action-btn ${tool.user_liked?'liked':''}" onclick="react('${tool.id}','like')">👍 ${tool.likes||0}</button>
+                    <button class="action-btn ${tool.user_disliked?'disliked':''}" onclick="react('${tool.id}','dislike')">👎 ${tool.dislikes||0}</button>
+                    <button class="action-btn" onclick="toggleComments('${tool.id}')">💬</button>
+                    <button class="action-btn favorite-btn ${favorites.includes(tool.id)?'active':''}" onclick="toggleFavorite('${tool.id}')">⭐</button>
+                    <button class="action-btn" onclick="openShareModal('${tool.id}','${escapeHtml(tool.name)}')">📤 Share</button>
+                    ${(isAdmin || tool.submitted_by===currentUser) ? `<button class="action-btn" style="border-color:#ff4444;" onclick="deleteTool('${tool.id}')">🗑</button>` : ''}
+                </div>
+                <div id="comments-${tool.id}" class="comment-section">
+                    <div id="commentList-${tool.id}" style="max-height:120px; overflow-y:auto; margin-bottom:8px;"></div>
+                    <input id="commentInput-${tool.id}" placeholder="Write a comment..." style="width:70%;">
+                    <button onclick="addComment('${tool.id}')">Post</button>
+                </div>
+            </div>
+        `).join('');
+        filtered.forEach(t => loadComments(t.id));
+    }
+    function escapeHtml(s) { return String(s||'').replace(/[&<>]/g, m=> m==='&'?'&amp;': m==='<'?'&lt;':'&gt;'); }
+
+    window.addEventListener('load', async () => {
+        if(await initAuth()) {
+            await loadTools();
+            const cats = [...new Set(allTools.map(t=>t.category))];
+            const chipsDiv = document.getElementById('categoryChips');
+            chipsDiv.innerHTML = '<div class="chip active" data-cat="all">ALL</div>';
+            cats.forEach(c=>{
+                const chip = document.createElement('div');
+                chip.className = 'chip';
+                chip.dataset.cat = c;
+                chip.innerText = c;
+                chip.onclick = () => { document.querySelectorAll('.chip').forEach(ch=>ch.classList.remove('active')); chip.classList.add('active'); renderTools(); };
+                chipsDiv.appendChild(chip);
+            });
+            document.getElementById('submitBtn').onclick = submitTool;
+            document.getElementById('searchInput').oninput = renderTools;
+        }
+    });
+</script>
+</body>
+</html>
